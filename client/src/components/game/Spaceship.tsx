@@ -4,6 +4,7 @@ import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { useAudio } from "../../lib/stores/useAudio";
+import MechanicalArm from "./MechanicalArm";
 
 enum Controls {
   forward = 'forward',
@@ -17,8 +18,7 @@ enum Controls {
 export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updateSpaceshipPosition, updateSpaceshipRotation, rocks, collectRock } = useSpaceGame();
-  const { playSuccess } = useAudio();
+  const { updateSpaceshipPosition, updateSpaceshipRotation } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, 0, 0));
@@ -132,22 +132,6 @@ export default function Spaceship() {
     // Update store
     updateSpaceshipPosition(position.current);
     updateSpaceshipRotation(rotation.current);
-
-    // Check for rock collisions
-    const spaceshipBox = new THREE.Box3().setFromObject(meshRef.current);
-    
-    rocks.forEach((rock) => {
-      if (!rock.collected) {
-        const rockPosition = rock.position;
-        const distance = position.current.distanceTo(rockPosition);
-        
-        // Simple sphere collision (radius = 2)
-        if (distance < 3) {
-          collectRock(rock.id);
-          playSuccess();
-        }
-      }
-    });
   });
 
   return (
@@ -205,6 +189,9 @@ export default function Spaceship() {
         <sphereGeometry args={[0.2, 8, 8]} />
         <meshBasicMaterial color="#4488ff" />
       </mesh>
+
+      {/* Mechanical Arm */}
+      <MechanicalArm spaceshipPosition={position.current} />
     </group>
   );
 }

@@ -13,6 +13,7 @@ export default function EnemyShip() {
   const shootTimer = useRef(0);
   const moveTimer = useRef(0);
   const moveDirection = useRef(new THREE.Vector3(1, 0, 0));
+  const justShot = useRef(false);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -41,41 +42,60 @@ export default function EnemyShip() {
         .subVectors(spaceshipPosition, position.current)
         .normalize();
       
-      addBullet(position.current, direction);
-      console.log("Enemy fired bullet!");
+      // IMPORTANT: Clone position so bullets don't share the same reference!
+      addBullet(position.current.clone(), direction);
+      justShot.current = true; // Mark that we just shot
+      console.log(`Enemy fired bullet! Total bullets: ${bullets.length + 1}, Enemy at: (${position.current.x.toFixed(1)}, ${position.current.y.toFixed(1)}, ${position.current.z.toFixed(1)})`);
+      return; // Skip bullet update this frame to let the new bullet be added to store
     }
 
-    // Update bullets
-    const activeBullets = bullets.filter(bullet => {
-      if (!bullet.active) return false;
+    // Skip bullet update if we just shot last frame
+    if (justShot.current) {
+      justShot.current = false;
+      return;
+    }
 
-      // Move bullet (slower so it's more visible)
-      bullet.position.add(bullet.direction.clone().multiplyScalar(delta * 30));
+    // Update bullets - create new objects instead of mutating
+    const activeBullets = bullets.map(bullet => {
+      if (!bullet.active) {
+        console.log(`Bullet ${bullet.id} already inactive`);
+        return bullet;
+      }
 
-      // Check collision with player (simple distance check)
-      const distanceToPlayer = bullet.position.distanceTo(spaceshipPosition);
+      // Calculate new position (don't mutate!)
+      const newPosition = bullet.position.clone().add(
+        bullet.direction.clone().multiplyScalar(delta * 30)
+      );
+
+      // Check collision with player
+      const distanceToPlayer = newPosition.distanceTo(spaceshipPosition);
       if (distanceToPlayer < 2) {
         takeDamage(10);
         playHit();
-        console.log("Player hit by bullet!");
-        return false; // Remove bullet
+        console.log(`Bullet ${bullet.id} HIT PLAYER!`);
+        return { ...bullet, active: false };
       }
 
-      // Remove bullet if too far from origin
-      if (bullet.position.length() > 200) {
-        return false;
+      // Remove bullet if too far from origin (increased range)
+      if (newPosition.length() > 500) {
+        console.log(`Bullet ${bullet.id} removed - too far (${newPosition.length().toFixed(1)} units)`);
+        return { ...bullet, active: false };
       }
 
-      return true;
-    });
+      return { ...bullet, position: newPosition };
+    }).filter(bullet => bullet.active);
 
+    if (bullets.length > 0) {
+      console.log(`Bullet update: ${bullets.length} -> ${activeBullets.length} bullets`);
+    }
+    
     updateBullets(activeBullets);
   });
 
   return (
     <>
       {/* Enemy ship - red shuttle */}
-      <group ref={meshRef}>
+      <group ref={meshRef} rotation={[0, Math.PI, 0]}>
         {/* Main fuselage - shuttle body */}
         <mesh position={[0, 0, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.4, 0.5, 4, 8]} />
@@ -131,18 +151,18 @@ export default function EnemyShip() {
         </mesh>
       </group>
 
-      {/* Render bullets */}
+      {/* Render bullets - larger and brighter */}
       {bullets.map((bullet) => (
         <group key={bullet.id} position={[bullet.position.x, bullet.position.y, bullet.position.z]}>
           {/* Bright glowing core */}
           <mesh>
-            <sphereGeometry args={[0.5]} />
-            <meshBasicMaterial color="#ff0000" />
+            <sphereGeometry args={[1.2]} />
+            <meshBasicMaterial color="#ffff00" />
           </mesh>
           {/* Outer glow */}
           <mesh>
-            <sphereGeometry args={[0.8]} />
-            <meshBasicMaterial color="#ff4444" transparent opacity={0.5} />
+            <sphereGeometry args={[1.8]} />
+            <meshBasicMaterial color="#ff8800" transparent opacity={0.6} />
           </mesh>
         </group>
       ))}

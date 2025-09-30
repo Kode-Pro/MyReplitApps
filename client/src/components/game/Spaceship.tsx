@@ -79,6 +79,35 @@ export default function Spaceship() {
     // Update position
     position.current.add(velocity.current);
 
+    // Apply boundaries to keep player in play area
+    const boundary = 80;
+    const boundaryY = 40;
+    
+    if (position.current.x > boundary) {
+      position.current.x = boundary;
+      velocity.current.x = 0;
+    }
+    if (position.current.x < -boundary) {
+      position.current.x = -boundary;
+      velocity.current.x = 0;
+    }
+    if (position.current.z > boundary) {
+      position.current.z = boundary;
+      velocity.current.z = 0;
+    }
+    if (position.current.z < -boundary) {
+      position.current.z = -boundary;
+      velocity.current.z = 0;
+    }
+    if (position.current.y > boundaryY) {
+      position.current.y = boundaryY;
+      velocity.current.y = 0;
+    }
+    if (position.current.y < -boundaryY) {
+      position.current.y = -boundaryY;
+      velocity.current.y = 0;
+    }
+
     // Update rotation based on movement for visual feedback
     if (controls.left) {
       rotation.current.z = Math.min(rotation.current.z + rotationSpeed * delta, 0.3);

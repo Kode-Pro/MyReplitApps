@@ -9,8 +9,8 @@ export default function EnemyShip() {
   const { spaceshipPosition, updateEnemyPosition, addBullet, takeDamage, bullets, updateBullets } = useSpaceGame();
   const { playHit } = useAudio();
   
-  const position = useRef(new THREE.Vector3(150, 30, -150));
-  const shootTimer = useRef(0);
+  const position = useRef(new THREE.Vector3(300, 50, -300));
+  const shootTimer = useRef(-5); // Start with -5 so enemy doesn't shoot for first 5 seconds
   const moveTimer = useRef(0);
   const moveDirection = useRef(new THREE.Vector3(1, 0, 0));
   const justShot = useRef(false);
@@ -20,10 +20,10 @@ export default function EnemyShip() {
 
     // Move enemy in a pattern (circular motion around the play area)
     moveTimer.current += delta;
-    const radius = 200; // Larger radius for solar system scale
-    position.current.x = Math.cos(moveTimer.current * 0.3) * radius;
-    position.current.z = Math.sin(moveTimer.current * 0.3) * radius;
-    position.current.y = 30 + Math.sin(moveTimer.current * 0.5) * 20;
+    const radius = 350; // Even larger radius for solar system scale
+    position.current.x = Math.cos(moveTimer.current * 0.2) * radius;
+    position.current.z = Math.sin(moveTimer.current * 0.2) * radius;
+    position.current.y = 50 + Math.sin(moveTimer.current * 0.5) * 30;
 
     meshRef.current.position.copy(position.current);
     
@@ -32,9 +32,9 @@ export default function EnemyShip() {
 
     updateEnemyPosition(position.current);
 
-    // Shoot at player every 2 seconds
+    // Shoot at player every 3 seconds (slower rate), with 5 second delay at start
     shootTimer.current += delta;
-    if (shootTimer.current > 2) {
+    if (shootTimer.current > 3) {
       shootTimer.current = 0;
       
       // Calculate direction to player

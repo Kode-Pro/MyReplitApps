@@ -80,8 +80,8 @@ export default function Spaceship() {
     position.current.add(velocity.current);
 
     // Apply boundaries to keep player in play area
-    const boundary = 80;
-    const boundaryY = 40;
+    const boundary = 120;
+    const boundaryY = 60;
     
     if (position.current.x > boundary) {
       position.current.x = boundary;

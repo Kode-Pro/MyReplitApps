@@ -50,8 +50,8 @@ export default function Spaceship() {
     if (!meshRef.current) return;
 
     const controls = getKeys();
-    const speed = 20;
-    const rotationSpeed = 2;
+    const speed = 10;
+    const rotationSpeed = 1;
 
     // Handle movement
     if (controls.forward) {

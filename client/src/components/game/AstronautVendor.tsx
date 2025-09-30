@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
@@ -194,39 +195,45 @@ export default function AstronautVendor() {
 
       {/* Show shop UI when nearby */}
       {isNearby && !showShop && (
-        <div style={{
-          position: 'fixed',
-          bottom: '20%',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          backgroundColor: 'rgba(0, 0, 17, 0.9)',
-          color: 'white',
-          padding: '1rem 2rem',
-          borderRadius: '8px',
-          fontFamily: 'Inter, sans-serif',
-          zIndex: 100
-        }}>
-          <p style={{ margin: '0 0 0.5rem 0' }}>Press E to talk to vendor</p>
-          <button
-            onClick={() => setShowShop(true)}
-            style={{
-              padding: '0.5rem 1.5rem',
-              backgroundColor: '#00ffff',
-              color: '#000',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-              width: '100%'
-            }}
-          >
-            Open Shop
-          </button>
-        </div>
+        <Html fullscreen>
+          <div style={{
+            position: 'fixed',
+            bottom: '20%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            backgroundColor: 'rgba(0, 0, 17, 0.9)',
+            color: 'white',
+            padding: '1rem 2rem',
+            borderRadius: '8px',
+            fontFamily: 'Inter, sans-serif',
+            zIndex: 100
+          }}>
+            <p style={{ margin: '0 0 0.5rem 0' }}>Press E to talk to vendor</p>
+            <button
+              onClick={() => setShowShop(true)}
+              style={{
+                padding: '0.5rem 1.5rem',
+                backgroundColor: '#00ffff',
+                color: '#000',
+                border: 'none',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                width: '100%'
+              }}
+            >
+              Open Shop
+            </button>
+          </div>
+        </Html>
       )}
 
       {/* Shop UI */}
-      {showShop && <ShopUI onClose={() => setShowShop(false)} />}
+      {showShop && (
+        <Html fullscreen>
+          <ShopUI onClose={() => setShowShop(false)} />
+        </Html>
+      )}
     </>
   );
 }

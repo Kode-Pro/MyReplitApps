@@ -7,6 +7,8 @@ import SpaceRock from "./SpaceRock.tsx";
 import Starfield from "./Starfield.tsx";
 import GameHUD from "./GameHUD.tsx";
 import EnemyShip from "./EnemyShip.tsx";
+import Earth from "./Earth.tsx";
+import EarthScene from "./EarthScene.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
@@ -24,6 +26,11 @@ export default function SpaceGame() {
       cameraRef.current.lookAt(spaceshipPosition.x, spaceshipPosition.y, spaceshipPosition.z);
     }
   });
+
+  // Show Earth scene when landed
+  if (gameState === 'onEarth') {
+    return <EarthScene />;
+  }
 
   return (
     <>
@@ -45,6 +52,7 @@ export default function SpaceGame() {
         <>
           <Spaceship />
           <EnemyShip />
+          <Earth />
           
           {/* Render all rocks */}
           {rocks.map((rock) => (

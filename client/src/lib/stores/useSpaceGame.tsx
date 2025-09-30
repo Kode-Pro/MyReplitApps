@@ -9,7 +9,7 @@ interface Bullet {
   active: boolean;
 }
 
-type GameState = 'menu' | 'playing' | 'gameOver';
+type GameState = 'menu' | 'playing' | 'gameOver' | 'onEarth';
 
 interface SpaceGameState {
   gameState: GameState;
@@ -27,6 +27,13 @@ interface SpaceGameState {
   health: number;
   enemyPosition: THREE.Vector3;
   bullets: Bullet[];
+  onEarth: boolean;
+  playerPosition: THREE.Vector3;
+  inventory: {
+    speedBoost: number;
+    shield: number;
+    rapidFire: number;
+  };
   
   // Actions
   setGameState: (state: GameState) => void;
@@ -40,6 +47,10 @@ interface SpaceGameState {
   initializeRocks: () => void;
   resetGame: () => void;
   takeDamage: (amount: number) => void;
+  landOnEarth: () => void;
+  leaveEarth: () => void;
+  updatePlayerPosition: (position: THREE.Vector3) => void;
+  buyItem: (item: 'speedBoost' | 'shield' | 'rapidFire', cost: number) => boolean;
 }
 
 // Pre-calculate rock positions to avoid Math.random() in render
@@ -86,6 +97,13 @@ export const useSpaceGame = create<SpaceGameState>()(
     health: 100,
     enemyPosition: new THREE.Vector3(30, 10, -30),
     bullets: [],
+    onEarth: false,
+    playerPosition: new THREE.Vector3(0, 0, 0),
+    inventory: {
+      speedBoost: 0,
+      shield: 0,
+      rapidFire: 0
+    },
     
     setGameState: (state: GameState) => {
       set({ gameState: state });
@@ -171,9 +189,48 @@ export const useSpaceGame = create<SpaceGameState>()(
         spaceshipRotation: new THREE.Euler(0, 0, 0),
         health: 100,
         enemyPosition: new THREE.Vector3(30, 10, -30),
-        bullets: []
+        bullets: [],
+        onEarth: false
       });
       console.log("Game reset");
+    },
+    
+    landOnEarth: () => {
+      set({ 
+        gameState: 'onEarth',
+        onEarth: true,
+        playerPosition: new THREE.Vector3(0, 0, 10)
+      });
+      console.log("Landed on Earth!");
+    },
+    
+    leaveEarth: () => {
+      set({ 
+        gameState: 'playing',
+        onEarth: false
+      });
+      console.log("Returning to space!");
+    },
+    
+    updatePlayerPosition: (position: THREE.Vector3) => {
+      set({ playerPosition: position.clone() });
+    },
+    
+    buyItem: (item: 'speedBoost' | 'shield' | 'rapidFire', cost: number) => {
+      const { score, inventory } = get();
+      if (score >= cost) {
+        set({
+          score: score - cost,
+          inventory: {
+            ...inventory,
+            [item]: inventory[item] + 1
+          }
+        });
+        console.log(`Bought ${item} for ${cost} rocks. New inventory:`, get().inventory);
+        return true;
+      }
+      console.log(`Not enough rocks! Need ${cost}, have ${score}`);
+      return false;
     }
   }))
 );

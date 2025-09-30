@@ -49,8 +49,8 @@ export default function EnemyShip() {
     const activeBullets = bullets.filter(bullet => {
       if (!bullet.active) return false;
 
-      // Move bullet
-      bullet.position.add(bullet.direction.clone().multiplyScalar(delta * 50));
+      // Move bullet (slower so it's more visible)
+      bullet.position.add(bullet.direction.clone().multiplyScalar(delta * 30));
 
       // Check collision with player (simple distance check)
       const distanceToPlayer = bullet.position.distanceTo(spaceshipPosition);
@@ -101,10 +101,18 @@ export default function EnemyShip() {
 
       {/* Render bullets */}
       {bullets.map((bullet) => (
-        <mesh key={bullet.id} position={[bullet.position.x, bullet.position.y, bullet.position.z]}>
-          <sphereGeometry args={[0.3]} />
-          <meshBasicMaterial color="#ff4444" />
-        </mesh>
+        <group key={bullet.id} position={[bullet.position.x, bullet.position.y, bullet.position.z]}>
+          {/* Bright glowing core */}
+          <mesh>
+            <sphereGeometry args={[0.5]} />
+            <meshBasicMaterial color="#ff0000" />
+          </mesh>
+          {/* Outer glow */}
+          <mesh>
+            <sphereGeometry args={[0.8]} />
+            <meshBasicMaterial color="#ff4444" transparent opacity={0.5} />
+          </mesh>
+        </group>
       ))}
     </>
   );

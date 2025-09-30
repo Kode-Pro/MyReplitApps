@@ -5,12 +5,14 @@ import { useAudio } from "../../lib/stores/useAudio";
 import { EARTH_POSITION } from "./Earth";
 
 const LANDING_DISTANCE = 15;
+const SUN_POSITION = new THREE.Vector3(0, 0, 0);
 
 export default function GameHUD() {
   const { score, health, resetGame, spaceshipPosition, landOnEarth } = useSpaceGame();
   const { toggleMute, isMuted } = useAudio();
   
   const distanceToEarth = spaceshipPosition.distanceTo(EARTH_POSITION);
+  const distanceToSun = spaceshipPosition.distanceTo(SUN_POSITION);
   const canLand = distanceToEarth < LANDING_DISTANCE;
   
   // Debug logging
@@ -44,9 +46,14 @@ export default function GameHUD() {
           WASD / Arrow Keys: Move<br/>
           Q/E: Up/Down
         </div>
-        <div style={{ fontSize: '16px', marginTop: '10px', color: '#00ddff' }}>
-          Distance to Earth: {distanceToEarth.toFixed(0)} units
+        <div style={{ fontSize: '16px', marginTop: '10px', color: distanceToSun < 30 ? '#ff4444' : '#ffaa00' }}>
+          ☀️ Sun: {distanceToSun.toFixed(0)} units {distanceToSun < 30 ? '⚠️ DANGER!' : ''}
         </div>
+        {distanceToEarth < 100 && (
+          <div style={{ fontSize: '16px', marginTop: '5px', color: '#00ddff' }}>
+            🌍 Earth: {distanceToEarth.toFixed(0)} units
+          </div>
+        )}
       </div>
 
       {/* Landing prompt */}

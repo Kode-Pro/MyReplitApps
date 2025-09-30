@@ -9,7 +9,7 @@ export default function EnemyShip() {
   const { spaceshipPosition, updateEnemyPosition, addBullet, takeDamage, bullets, updateBullets } = useSpaceGame();
   const { playHit } = useAudio();
   
-  const position = useRef(new THREE.Vector3(30, 10, -30));
+  const position = useRef(new THREE.Vector3(150, 30, -150));
   const shootTimer = useRef(0);
   const moveTimer = useRef(0);
   const moveDirection = useRef(new THREE.Vector3(1, 0, 0));
@@ -20,10 +20,10 @@ export default function EnemyShip() {
 
     // Move enemy in a pattern (circular motion around the play area)
     moveTimer.current += delta;
-    const radius = 40;
+    const radius = 200; // Larger radius for solar system scale
     position.current.x = Math.cos(moveTimer.current * 0.3) * radius;
     position.current.z = Math.sin(moveTimer.current * 0.3) * radius;
-    position.current.y = 10 + Math.sin(moveTimer.current * 0.5) * 5;
+    position.current.y = 30 + Math.sin(moveTimer.current * 0.5) * 20;
 
     meshRef.current.position.copy(position.current);
     

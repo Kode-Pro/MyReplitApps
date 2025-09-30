@@ -6,9 +6,11 @@ interface SpaceRockProps {
   id: string;
   position: THREE.Vector3;
   rotation: THREE.Euler;
+  type: 'gray' | 'red';
+  points: number;
 }
 
-export default function SpaceRock({ id, position, rotation }: SpaceRockProps) {
+export default function SpaceRock({ id, position, rotation, type, points }: SpaceRockProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   
   // Animate rotation
@@ -20,6 +22,8 @@ export default function SpaceRock({ id, position, rotation }: SpaceRockProps) {
     }
   });
 
+  const color = type === 'red' ? '#ff3333' : '#888888';
+
   return (
     <mesh 
       ref={meshRef}
@@ -27,7 +31,7 @@ export default function SpaceRock({ id, position, rotation }: SpaceRockProps) {
     >
       <dodecahedronGeometry args={[1.5]} />
       <meshStandardMaterial 
-        color="#888888" 
+        color={color}
         roughness={0.8}
         metalness={0.2}
       />

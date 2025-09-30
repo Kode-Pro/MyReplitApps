@@ -6,6 +6,7 @@ import Spaceship from "./Spaceship.tsx";
 import SpaceRock from "./SpaceRock.tsx";
 import Starfield from "./Starfield.tsx";
 import GameHUD from "./GameHUD.tsx";
+import EnemyShip from "./EnemyShip.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
@@ -44,6 +45,7 @@ export default function SpaceGame() {
       {/* Game objects */}
       <Starfield />
       <Spaceship />
+      <EnemyShip />
       
       {/* Render all rocks */}
       {rocks.map((rock) => (
@@ -53,6 +55,8 @@ export default function SpaceGame() {
             id={rock.id}
             position={rock.position}
             rotation={rock.rotation}
+            type={rock.type}
+            points={rock.points}
           />
         )
       ))}

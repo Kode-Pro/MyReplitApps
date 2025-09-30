@@ -1,0 +1,111 @@
+import { useRef, useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { useSpaceGame } from "../../lib/stores/useSpaceGame";
+import { useAudio } from "../../lib/stores/useAudio";
+
+export default function EnemyShip() {
+  const meshRef = useRef<THREE.Group>(null);
+  const { spaceshipPosition, updateEnemyPosition, addBullet, takeDamage, bullets, updateBullets } = useSpaceGame();
+  const { playHit } = useAudio();
+  
+  const position = useRef(new THREE.Vector3(30, 10, -30));
+  const shootTimer = useRef(0);
+  const moveTimer = useRef(0);
+  const moveDirection = useRef(new THREE.Vector3(1, 0, 0));
+
+  useFrame((state, delta) => {
+    if (!meshRef.current) return;
+
+    // Move enemy in a pattern (circular motion around the play area)
+    moveTimer.current += delta;
+    const radius = 40;
+    position.current.x = Math.cos(moveTimer.current * 0.3) * radius;
+    position.current.z = Math.sin(moveTimer.current * 0.3) * radius;
+    position.current.y = 10 + Math.sin(moveTimer.current * 0.5) * 5;
+
+    meshRef.current.position.copy(position.current);
+    
+    // Look at player
+    meshRef.current.lookAt(spaceshipPosition);
+
+    updateEnemyPosition(position.current);
+
+    // Shoot at player every 2 seconds
+    shootTimer.current += delta;
+    if (shootTimer.current > 2) {
+      shootTimer.current = 0;
+      
+      // Calculate direction to player
+      const direction = new THREE.Vector3()
+        .subVectors(spaceshipPosition, position.current)
+        .normalize();
+      
+      addBullet(position.current, direction);
+      console.log("Enemy fired bullet!");
+    }
+
+    // Update bullets
+    const activeBullets = bullets.filter(bullet => {
+      if (!bullet.active) return false;
+
+      // Move bullet
+      bullet.position.add(bullet.direction.clone().multiplyScalar(delta * 50));
+
+      // Check collision with player (simple distance check)
+      const distanceToPlayer = bullet.position.distanceTo(spaceshipPosition);
+      if (distanceToPlayer < 2) {
+        takeDamage(10);
+        playHit();
+        console.log("Player hit by bullet!");
+        return false; // Remove bullet
+      }
+
+      // Remove bullet if too far from origin
+      if (bullet.position.length() > 200) {
+        return false;
+      }
+
+      return true;
+    });
+
+    updateBullets(activeBullets);
+  });
+
+  return (
+    <>
+      {/* Enemy ship */}
+      <group ref={meshRef}>
+        {/* Main body - red hostile ship */}
+        <mesh>
+          <cylinderGeometry args={[0.3, 0.8, 3, 8]} />
+          <meshStandardMaterial color="#ff0000" />
+        </mesh>
+        
+        {/* Wings */}
+        <mesh position={[-1, 0, 0.5]}>
+          <boxGeometry args={[1, 0.1, 0.5]} />
+          <meshStandardMaterial color="#cc0000" />
+        </mesh>
+        <mesh position={[1, 0, 0.5]}>
+          <boxGeometry args={[1, 0.1, 0.5]} />
+          <meshStandardMaterial color="#cc0000" />
+        </mesh>
+        
+        {/* Engine glow */}
+        <mesh position={[0, 0, 1.8]}>
+          <sphereGeometry args={[0.2, 8, 8]} />
+          <meshBasicMaterial color="#ffff00" />
+        </mesh>
+      </group>
+
+      {/* Render bullets */}
+      {bullets.map((bullet) => (
+        <mesh key={bullet.id} position={[bullet.position.x, bullet.position.y, bullet.position.z]}>
+          <sphereGeometry args={[0.3]} />
+          <meshBasicMaterial color="#ff4444" />
+        </mesh>
+      ))}
+    </>
+  );
+}

@@ -3,7 +3,7 @@ import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { useAudio } from "../../lib/stores/useAudio";
 
 export default function GameHUD() {
-  const { score, resetGame } = useSpaceGame();
+  const { score, health, resetGame } = useSpaceGame();
   const { toggleMute, isMuted } = useAudio();
 
   return (
@@ -25,6 +25,9 @@ export default function GameHUD() {
         }}
       >
         <div>Score: {score}</div>
+        <div style={{ color: health > 50 ? '#44ff44' : health > 25 ? '#ffaa00' : '#ff4444' }}>
+          Health: {health}%
+        </div>
         <div style={{ fontSize: '14px', marginTop: '10px', color: '#cccccc' }}>
           WASD / Arrow Keys: Move<br/>
           Q/E: Up/Down

@@ -2,6 +2,13 @@ import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import * as THREE from "three";
 
+interface Bullet {
+  id: string;
+  position: THREE.Vector3;
+  direction: THREE.Vector3;
+  active: boolean;
+}
+
 interface SpaceGameState {
   score: number;
   rocks: Array<{
@@ -9,22 +16,41 @@ interface SpaceGameState {
     position: THREE.Vector3;
     rotation: THREE.Euler;
     collected: boolean;
+    type: 'gray' | 'red';
+    points: number;
   }>;
   spaceshipPosition: THREE.Vector3;
   spaceshipRotation: THREE.Euler;
+  health: number;
+  enemyPosition: THREE.Vector3;
+  bullets: Bullet[];
   
   // Actions
   collectRock: (rockId: string) => void;
   updateSpaceshipPosition: (position: THREE.Vector3) => void;
   updateSpaceshipRotation: (rotation: THREE.Euler) => void;
+  updateEnemyPosition: (position: THREE.Vector3) => void;
+  addBullet: (position: THREE.Vector3, direction: THREE.Vector3) => void;
+  updateBullets: (bullets: Bullet[]) => void;
   initializeRocks: () => void;
   resetGame: () => void;
+  takeDamage: (amount: number) => void;
 }
 
 // Pre-calculate rock positions to avoid Math.random() in render
-const generateRockPositions = () => {
+const generateRockPositions = (): Array<{
+  id: string;
+  position: THREE.Vector3;
+  rotation: THREE.Euler;
+  collected: boolean;
+  type: 'gray' | 'red';
+  points: number;
+}> => {
   const rocks = [];
   for (let i = 0; i < 50; i++) {
+    // 30% chance of red rock (worth 2 points), 70% gray rock (worth 1 point)
+    const isRed = Math.random() < 0.3;
+    
     rocks.push({
       id: `rock-${i}`,
       position: new THREE.Vector3(
@@ -37,7 +63,9 @@ const generateRockPositions = () => {
         Math.random() * Math.PI * 2,
         Math.random() * Math.PI * 2
       ),
-      collected: false
+      collected: false,
+      type: (isRed ? 'red' : 'gray') as 'gray' | 'red',
+      points: isRed ? 2 : 1
     });
   }
   return rocks;
@@ -49,15 +77,21 @@ export const useSpaceGame = create<SpaceGameState>()(
     rocks: [],
     spaceshipPosition: new THREE.Vector3(0, 0, 0),
     spaceshipRotation: new THREE.Euler(0, 0, 0),
+    health: 100,
+    enemyPosition: new THREE.Vector3(30, 10, -30),
+    bullets: [],
     
     collectRock: (rockId: string) => {
+      const rock = get().rocks.find(r => r.id === rockId);
+      if (!rock) return;
+      
       set((state) => ({
-        rocks: state.rocks.map(rock => 
-          rock.id === rockId ? { ...rock, collected: true } : rock
+        rocks: state.rocks.map(r => 
+          r.id === rockId ? { ...r, collected: true } : r
         ),
-        score: state.score + 1
+        score: state.score + rock.points
       }));
-      console.log(`Rock ${rockId} collected! Score: ${get().score + 1}`);
+      console.log(`${rock.type} rock collected! +${rock.points} points. Score: ${get().score}`);
     },
     
     updateSpaceshipPosition: (position: THREE.Vector3) => {
@@ -68,9 +102,36 @@ export const useSpaceGame = create<SpaceGameState>()(
       set({ spaceshipRotation: rotation.clone() });
     },
     
+    updateEnemyPosition: (position: THREE.Vector3) => {
+      set({ enemyPosition: position.clone() });
+    },
+    
+    addBullet: (position: THREE.Vector3, direction: THREE.Vector3) => {
+      const bulletId = `bullet-${Date.now()}-${Math.random()}`;
+      set((state) => ({
+        bullets: [...state.bullets, {
+          id: bulletId,
+          position: position.clone(),
+          direction: direction.clone().normalize(),
+          active: true
+        }]
+      }));
+    },
+    
+    updateBullets: (bullets: Bullet[]) => {
+      set({ bullets });
+    },
+    
     initializeRocks: () => {
       set({ rocks: generateRockPositions() });
       console.log("Rocks initialized:", get().rocks.length);
+    },
+    
+    takeDamage: (amount: number) => {
+      set((state) => ({
+        health: Math.max(0, state.health - amount)
+      }));
+      console.log(`Took ${amount} damage! Health: ${get().health}`);
     },
     
     resetGame: () => {
@@ -78,7 +139,10 @@ export const useSpaceGame = create<SpaceGameState>()(
         score: 0,
         rocks: generateRockPositions(),
         spaceshipPosition: new THREE.Vector3(0, 0, 0),
-        spaceshipRotation: new THREE.Euler(0, 0, 0)
+        spaceshipRotation: new THREE.Euler(0, 0, 0),
+        health: 100,
+        enemyPosition: new THREE.Vector3(30, 10, -30),
+        bullets: []
       });
       console.log("Game reset");
     }

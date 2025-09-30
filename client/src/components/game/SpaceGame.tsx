@@ -1,0 +1,64 @@
+import { useEffect, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { PerspectiveCamera } from "@react-three/drei";
+import * as THREE from "three";
+import Spaceship from "./Spaceship.tsx";
+import SpaceRock from "./SpaceRock.tsx";
+import Starfield from "./Starfield.tsx";
+import GameHUD from "./GameHUD.tsx";
+import { useSpaceGame } from "../../lib/stores/useSpaceGame";
+
+export default function SpaceGame() {
+  const { rocks, spaceshipPosition, initializeRocks } = useSpaceGame();
+  const cameraRef = useRef<THREE.PerspectiveCamera>(null);
+  
+  // Initialize rocks when component mounts
+  useEffect(() => {
+    initializeRocks();
+  }, [initializeRocks]);
+
+  // Update camera to look at spaceship
+  useFrame(() => {
+    if (cameraRef.current) {
+      cameraRef.current.position.set(
+        spaceshipPosition.x,
+        spaceshipPosition.y + 8,
+        spaceshipPosition.z + 15
+      );
+      cameraRef.current.lookAt(spaceshipPosition.x, spaceshipPosition.y, spaceshipPosition.z);
+    }
+  });
+
+  return (
+    <>
+      {/* Camera that follows the spaceship */}
+      <PerspectiveCamera
+        ref={cameraRef}
+        makeDefault
+        position={[0, 8, 15]}
+        fov={75}
+        near={0.1}
+        far={1000}
+      />
+      
+      {/* Game objects */}
+      <Starfield />
+      <Spaceship />
+      
+      {/* Render all rocks */}
+      {rocks.map((rock) => (
+        !rock.collected && (
+          <SpaceRock
+            key={rock.id}
+            id={rock.id}
+            position={rock.position}
+            rotation={rock.rotation}
+          />
+        )
+      ))}
+      
+      {/* HUD */}
+      <GameHUD />
+    </>
+  );
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
@@ -10,17 +10,12 @@ import EnemyShip from "./EnemyShip.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
-  const { rocks, spaceshipPosition, initializeRocks } = useSpaceGame();
+  const { gameState, rocks, spaceshipPosition } = useSpaceGame();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
-  
-  // Initialize rocks when component mounts
-  useEffect(() => {
-    initializeRocks();
-  }, [initializeRocks]);
 
   // Update camera to look at spaceship
   useFrame(() => {
-    if (cameraRef.current) {
+    if (cameraRef.current && gameState === 'playing') {
       cameraRef.current.position.set(
         spaceshipPosition.x,
         spaceshipPosition.y + 8,
@@ -42,27 +37,33 @@ export default function SpaceGame() {
         far={1000}
       />
       
-      {/* Game objects */}
+      {/* Always show starfield */}
       <Starfield />
-      <Spaceship />
-      <EnemyShip />
       
-      {/* Render all rocks */}
-      {rocks.map((rock) => (
-        !rock.collected && (
-          <SpaceRock
-            key={rock.id}
-            id={rock.id}
-            position={rock.position}
-            rotation={rock.rotation}
-            type={rock.type}
-            points={rock.points}
-          />
-        )
-      ))}
-      
-      {/* HUD */}
-      <GameHUD />
+      {/* Only render game objects when playing */}
+      {gameState === 'playing' && (
+        <>
+          <Spaceship />
+          <EnemyShip />
+          
+          {/* Render all rocks */}
+          {rocks.map((rock) => (
+            !rock.collected && (
+              <SpaceRock
+                key={rock.id}
+                id={rock.id}
+                position={rock.position}
+                rotation={rock.rotation}
+                type={rock.type}
+                points={rock.points}
+              />
+            )
+          ))}
+          
+          {/* HUD */}
+          <GameHUD />
+        </>
+      )}
     </>
   );
 }

@@ -45,7 +45,6 @@ export default function EnemyShip() {
       // IMPORTANT: Clone position so bullets don't share the same reference!
       addBullet(position.current.clone(), direction);
       justShot.current = true; // Mark that we just shot
-      console.log(`Enemy fired bullet! Total bullets: ${bullets.length + 1}, Enemy at: (${position.current.x.toFixed(1)}, ${position.current.y.toFixed(1)}, ${position.current.z.toFixed(1)})`);
       return; // Skip bullet update this frame to let the new bullet be added to store
     }
 
@@ -57,10 +56,7 @@ export default function EnemyShip() {
 
     // Update bullets - create new objects instead of mutating
     const activeBullets = bullets.map(bullet => {
-      if (!bullet.active) {
-        console.log(`Bullet ${bullet.id} already inactive`);
-        return bullet;
-      }
+      if (!bullet.active) return bullet;
 
       // Calculate new position (don't mutate!)
       const newPosition = bullet.position.clone().add(
@@ -72,22 +68,16 @@ export default function EnemyShip() {
       if (distanceToPlayer < 2) {
         takeDamage(10);
         playHit();
-        console.log(`Bullet ${bullet.id} HIT PLAYER!`);
         return { ...bullet, active: false };
       }
 
       // Remove bullet if too far from origin (increased range)
       if (newPosition.length() > 500) {
-        console.log(`Bullet ${bullet.id} removed - too far (${newPosition.length().toFixed(1)} units)`);
         return { ...bullet, active: false };
       }
 
       return { ...bullet, position: newPosition };
     }).filter(bullet => bullet.active);
-
-    if (bullets.length > 0) {
-      console.log(`Bullet update: ${bullets.length} -> ${activeBullets.length} bullets`);
-    }
     
     updateBullets(activeBullets);
   });

@@ -9,7 +9,10 @@ interface Bullet {
   active: boolean;
 }
 
+type GameState = 'menu' | 'playing' | 'gameOver';
+
 interface SpaceGameState {
+  gameState: GameState;
   score: number;
   rocks: Array<{
     id: string;
@@ -26,6 +29,8 @@ interface SpaceGameState {
   bullets: Bullet[];
   
   // Actions
+  setGameState: (state: GameState) => void;
+  startGame: () => void;
   collectRock: (rockId: string) => void;
   updateSpaceshipPosition: (position: THREE.Vector3) => void;
   updateSpaceshipRotation: (rotation: THREE.Euler) => void;
@@ -73,6 +78,7 @@ const generateRockPositions = (): Array<{
 
 export const useSpaceGame = create<SpaceGameState>()(
   subscribeWithSelector((set, get) => ({
+    gameState: 'menu',
     score: 0,
     rocks: [],
     spaceshipPosition: new THREE.Vector3(0, 0, 0),
@@ -80,6 +86,24 @@ export const useSpaceGame = create<SpaceGameState>()(
     health: 100,
     enemyPosition: new THREE.Vector3(30, 10, -30),
     bullets: [],
+    
+    setGameState: (state: GameState) => {
+      set({ gameState: state });
+    },
+    
+    startGame: () => {
+      set({
+        gameState: 'playing',
+        score: 0,
+        rocks: generateRockPositions(),
+        spaceshipPosition: new THREE.Vector3(0, 0, 0),
+        spaceshipRotation: new THREE.Euler(0, 0, 0),
+        health: 100,
+        enemyPosition: new THREE.Vector3(30, 10, -30),
+        bullets: []
+      });
+      console.log("Game started!");
+    },
     
     collectRock: (rockId: string) => {
       const rock = get().rocks.find(r => r.id === rockId);
@@ -128,14 +152,19 @@ export const useSpaceGame = create<SpaceGameState>()(
     },
     
     takeDamage: (amount: number) => {
-      set((state) => ({
-        health: Math.max(0, state.health - amount)
-      }));
-      console.log(`Took ${amount} damage! Health: ${get().health}`);
+      const newHealth = Math.max(0, get().health - amount);
+      set({ health: newHealth });
+      console.log(`Took ${amount} damage! Health: ${newHealth}`);
+      
+      if (newHealth <= 0) {
+        set({ gameState: 'gameOver' });
+        console.log("Game Over!");
+      }
     },
     
     resetGame: () => {
       set({
+        gameState: 'playing',
         score: 0,
         rocks: generateRockPositions(),
         spaceshipPosition: new THREE.Vector3(0, 0, 0),

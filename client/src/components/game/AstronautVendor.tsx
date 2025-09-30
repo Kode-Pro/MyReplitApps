@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
@@ -116,6 +116,20 @@ export default function AstronautVendor() {
   const vendorPosition = new THREE.Vector3(-3, 1, 5);
   const distance = playerPosition.distanceTo(vendorPosition);
   const isNearby = distance < 3;
+
+  // Listen for 'E' key to open shop when nearby
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      if (event.key === 'e' || event.key === 'E') {
+        if (isNearby && !showShop) {
+          setShowShop(true);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [isNearby, showShop]);
 
   return (
     <>

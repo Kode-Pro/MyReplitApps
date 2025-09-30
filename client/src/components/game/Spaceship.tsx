@@ -4,7 +4,6 @@ import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { useAudio } from "../../lib/stores/useAudio";
-import MechanicalArm from "./MechanicalArm";
 
 enum Controls {
   forward = 'forward',
@@ -15,10 +14,12 @@ enum Controls {
   down = 'down',
 }
 
+const ROCK_COLLECTION_DISTANCE = 5;
+
 export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updateSpaceshipPosition, updateSpaceshipRotation } = useSpaceGame();
+  const { updateSpaceshipPosition, updateSpaceshipRotation, rocks, collectRock } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, 0, 0));
@@ -80,8 +81,8 @@ export default function Spaceship() {
     position.current.add(velocity.current);
 
     // Apply boundaries to keep player in play area
-    const boundary = 120;
-    const boundaryY = 60;
+    const boundary = 700;
+    const boundaryY = 200;
     
     if (position.current.x > boundary) {
       position.current.x = boundary;
@@ -128,6 +129,16 @@ export default function Spaceship() {
     // Apply transforms
     meshRef.current.position.copy(position.current);
     meshRef.current.rotation.copy(rotation.current);
+
+    // Proximity-based rock collection
+    rocks.forEach((rock) => {
+      if (!rock.collected) {
+        const distance = position.current.distanceTo(rock.position);
+        if (distance < ROCK_COLLECTION_DISTANCE) {
+          collectRock(rock.id);
+        }
+      }
+    });
 
     // Update store
     updateSpaceshipPosition(position.current);
@@ -189,9 +200,6 @@ export default function Spaceship() {
         <sphereGeometry args={[0.2, 8, 8]} />
         <meshBasicMaterial color="#4488ff" />
       </mesh>
-
-      {/* Mechanical Arm */}
-      <MechanicalArm spaceshipPosition={position.current} />
     </group>
   );
 }

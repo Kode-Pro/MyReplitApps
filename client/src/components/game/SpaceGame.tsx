@@ -7,7 +7,7 @@ import SpaceRock from "./SpaceRock.tsx";
 import Starfield from "./Starfield.tsx";
 import GameHUD from "./GameHUD.tsx";
 import EnemyShip from "./EnemyShip.tsx";
-import Earth from "./Earth.tsx";
+import SolarSystem from "./SolarSystem.tsx";
 import EarthScene from "./EarthScene.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
@@ -41,7 +41,7 @@ export default function SpaceGame() {
         position={[0, 8, 15]}
         fov={75}
         near={0.1}
-        far={1000}
+        far={2000}
       />
       
       {/* Always show starfield */}
@@ -52,7 +52,7 @@ export default function SpaceGame() {
         <>
           <Spaceship />
           <EnemyShip />
-          <Earth />
+          <SolarSystem />
           
           {/* Render all rocks */}
           {rocks.map((rock) => (

@@ -63,16 +63,16 @@ const generateRockPositions = (): Array<{
   points: number;
 }> => {
   const rocks = [];
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 100; i++) {
     // 30% chance of red rock (worth 2 points), 70% gray rock (worth 1 point)
     const isRed = Math.random() < 0.3;
     
     rocks.push({
       id: `rock-${i}`,
       position: new THREE.Vector3(
-        (Math.random() - 0.5) * 200, // X: -100 to 100
-        (Math.random() - 0.5) * 100, // Y: -50 to 50
-        (Math.random() - 0.5) * 200  // Z: -100 to 100
+        (Math.random() - 0.5) * 1200, // X: -600 to 600
+        (Math.random() - 0.5) * 300,  // Y: -150 to 150
+        (Math.random() - 0.5) * 1200  // Z: -600 to 600
       ),
       rotation: new THREE.Euler(
         Math.random() * Math.PI * 2,

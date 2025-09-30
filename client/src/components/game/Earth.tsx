@@ -32,14 +32,55 @@ export default function Earth() {
 
   return (
     <group position={EARTH_POSITION}>
-      {/* Earth sphere */}
+      {/* Earth sphere - ocean blue */}
       <mesh ref={earthRef} onClick={handleClick}>
         <sphereGeometry args={[10, 64, 64]} />
         <meshStandardMaterial 
-          color="#2255ff" 
-          emissive="#1133aa"
-          emissiveIntensity={0.2}
+          color="#1166dd" 
+          emissive="#0044aa"
+          emissiveIntensity={0.3}
         />
+      </mesh>
+
+      {/* Land masses - green/brown continents */}
+      <mesh position={[0, 0, 0]} rotation={[0, 0, 0]}>
+        <sphereGeometry args={[10.05, 32, 32]} />
+        <meshStandardMaterial 
+          color="#228844" 
+          transparent
+          opacity={0.6}
+          roughness={0.8}
+        />
+      </mesh>
+
+      {/* North America-like landmass */}
+      <mesh position={[-3, 5, 8]} rotation={[0.5, -0.3, 0]}>
+        <sphereGeometry args={[2.5, 16, 16]} />
+        <meshStandardMaterial color="#33aa55" />
+      </mesh>
+
+      {/* South America-like landmass */}
+      <mesh position={[-2, 2, 9]} rotation={[0.3, -0.5, 0]}>
+        <sphereGeometry args={[1.8, 16, 16]} />
+        <meshStandardMaterial color="#44bb66" />
+      </mesh>
+
+      {/* Africa-like landmass */}
+      <mesh position={[1, 3, 9.5]} rotation={[0.4, 0.2, 0]}>
+        <sphereGeometry args={[2, 16, 16]} />
+        <meshStandardMaterial color="#aa8844" />
+      </mesh>
+
+      {/* Europe-like landmass */}
+      <mesh position={[2, 6, 8]} rotation={[0.6, 0.3, 0]}>
+        <sphereGeometry args={[1.5, 16, 16]} />
+        <meshStandardMaterial color="#44aa66" />
+      </mesh>
+
+      {/* Asia-like landmass */}
+      <mesh position={[5, 5, 7]} rotation={[0.5, 0.8, 0]}>
+        <sphereGeometry args={[3, 16, 16]} />
+        <meshStandardMaterial color="#558833" />
       </mesh>
 
       {/* Atmosphere glow */}
@@ -48,7 +89,7 @@ export default function Earth() {
         <meshBasicMaterial 
           color="#88ccff" 
           transparent 
-          opacity={0.2}
+          opacity={0.3}
           side={THREE.BackSide}
         />
       </mesh>

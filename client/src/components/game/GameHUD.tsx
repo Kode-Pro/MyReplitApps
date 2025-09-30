@@ -12,6 +12,11 @@ export default function GameHUD() {
   
   const distanceToEarth = spaceshipPosition.distanceTo(EARTH_POSITION);
   const canLand = distanceToEarth < LANDING_DISTANCE;
+  
+  // Debug logging
+  if (distanceToEarth < 30) {
+    console.log(`Distance to Earth: ${distanceToEarth.toFixed(1)}, Can land: ${canLand}`);
+  }
 
   return (
     <Html fullscreen>
@@ -39,43 +44,55 @@ export default function GameHUD() {
           WASD / Arrow Keys: Move<br/>
           Q/E: Up/Down
         </div>
+        <div style={{ fontSize: '16px', marginTop: '10px', color: '#00ddff' }}>
+          Distance to Earth: {distanceToEarth.toFixed(0)} units
+        </div>
       </div>
 
       {/* Landing prompt */}
       {canLand && (
         <div
           style={{
-            position: 'absolute',
+            position: 'fixed',
             bottom: '30%',
             left: '50%',
             transform: 'translateX(-50%)',
-            zIndex: 100,
-            background: 'rgba(0, 50, 100, 0.9)',
+            zIndex: 1000,
+            background: 'rgba(0, 50, 100, 0.95)',
             color: 'white',
             padding: '20px 40px',
             borderRadius: '12px',
             fontSize: '20px',
             fontFamily: 'Arial, sans-serif',
             textAlign: 'center',
-            border: '2px solid #00ffff',
-            boxShadow: '0 0 20px rgba(0, 255, 255, 0.5)'
+            border: '3px solid #00ffff',
+            boxShadow: '0 0 30px rgba(0, 255, 255, 0.8)'
           }}
         >
-          <div style={{ marginBottom: '10px', color: '#00ffff' }}>
-            🌍 Earth Landing Zone
+          <div style={{ marginBottom: '15px', color: '#00ffff', fontSize: '24px', fontWeight: 'bold' }}>
+            🌍 EARTH LANDING ZONE
           </div>
           <button
             onClick={landOnEarth}
             style={{
-              padding: '10px 30px',
+              padding: '15px 40px',
               backgroundColor: '#00ffff',
               color: '#000',
               border: 'none',
               borderRadius: '8px',
-              fontSize: '18px',
+              fontSize: '20px',
               fontWeight: 'bold',
               cursor: 'pointer',
-              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)'
+              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.5)',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.backgroundColor = '#00ffff';
+              e.currentTarget.style.transform = 'scale(1.05)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.backgroundColor = '#00ffff';
+              e.currentTarget.style.transform = 'scale(1)';
             }}
           >
             LAND ON EARTH

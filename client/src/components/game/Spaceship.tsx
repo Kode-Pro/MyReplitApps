@@ -123,26 +123,58 @@ export default function Spaceship() {
 
   return (
     <group ref={meshRef}>
-      {/* Main body */}
-      <mesh>
-        <cylinderGeometry args={[0.3, 0.8, 3, 8]} />
-        <meshStandardMaterial color="#4444ff" />
+      {/* Main fuselage - shuttle body */}
+      <mesh position={[0, 0, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.4, 0.5, 4, 8]} />
+        <meshStandardMaterial color="#eeeeee" />
       </mesh>
       
-      {/* Wings */}
-      <mesh position={[-1, 0, 0.5]}>
-        <boxGeometry args={[1, 0.1, 0.5]} />
-        <meshStandardMaterial color="#3333cc" />
+      {/* Nose cone */}
+      <mesh position={[0, 0, -2.7]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.4, 0.8, 8]} />
+        <meshStandardMaterial color="#dddddd" />
       </mesh>
-      <mesh position={[1, 0, 0.5]}>
-        <boxGeometry args={[1, 0.1, 0.5]} />
-        <meshStandardMaterial color="#3333cc" />
+      
+      {/* Cockpit window */}
+      <mesh position={[0, 0.3, -2.2]}>
+        <boxGeometry args={[0.4, 0.2, 0.5]} />
+        <meshStandardMaterial color="#333388" />
+      </mesh>
+      
+      {/* Delta wings */}
+      <mesh position={[-1.2, 0, 0.5]}>
+        <boxGeometry args={[1.6, 0.1, 2]} />
+        <meshStandardMaterial color="#eeeeee" />
+      </mesh>
+      <mesh position={[1.2, 0, 0.5]}>
+        <boxGeometry args={[1.6, 0.1, 2]} />
+        <meshStandardMaterial color="#eeeeee" />
+      </mesh>
+      
+      {/* Vertical tail */}
+      <mesh position={[0, 0.6, 1.5]}>
+        <boxGeometry args={[0.1, 1, 0.8]} />
+        <meshStandardMaterial color="#eeeeee" />
+      </mesh>
+      
+      {/* Engine thrusters */}
+      <mesh position={[-0.3, -0.2, 1.5]}>
+        <cylinderGeometry args={[0.15, 0.15, 0.6]} />
+        <meshStandardMaterial color="#666666" />
+      </mesh>
+      <mesh position={[0.3, -0.2, 1.5]}>
+        <cylinderGeometry args={[0.15, 0.15, 0.6]} />
+        <meshStandardMaterial color="#666666" />
       </mesh>
       
       {/* Engine glow */}
-      <mesh position={[0, 0, 1.8]}>
+      <mesh position={[-0.3, -0.2, 1.8]}>
         <sphereGeometry args={[0.2, 8, 8]} />
-        <meshBasicMaterial color="#ff4444" />
+        <meshBasicMaterial color="#4488ff" />
+      </mesh>
+      <mesh position={[0.3, -0.2, 1.8]}>
+        <sphereGeometry args={[0.2, 8, 8]} />
+        <meshBasicMaterial color="#4488ff" />
       </mesh>
     </group>
   );

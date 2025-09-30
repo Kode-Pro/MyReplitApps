@@ -74,28 +74,60 @@ export default function EnemyShip() {
 
   return (
     <>
-      {/* Enemy ship */}
+      {/* Enemy ship - red shuttle */}
       <group ref={meshRef}>
-        {/* Main body - red hostile ship */}
-        <mesh>
-          <cylinderGeometry args={[0.3, 0.8, 3, 8]} />
+        {/* Main fuselage - shuttle body */}
+        <mesh position={[0, 0, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.4, 0.5, 4, 8]} />
           <meshStandardMaterial color="#ff0000" />
         </mesh>
         
-        {/* Wings */}
-        <mesh position={[-1, 0, 0.5]}>
-          <boxGeometry args={[1, 0.1, 0.5]} />
-          <meshStandardMaterial color="#cc0000" />
-        </mesh>
-        <mesh position={[1, 0, 0.5]}>
-          <boxGeometry args={[1, 0.1, 0.5]} />
+        {/* Nose cone */}
+        <mesh position={[0, 0, -2.7]} rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.4, 0.8, 8]} />
           <meshStandardMaterial color="#cc0000" />
         </mesh>
         
+        {/* Cockpit window */}
+        <mesh position={[0, 0.3, -2.2]}>
+          <boxGeometry args={[0.4, 0.2, 0.5]} />
+          <meshStandardMaterial color="#330000" />
+        </mesh>
+        
+        {/* Delta wings */}
+        <mesh position={[-1.2, 0, 0.5]}>
+          <boxGeometry args={[1.6, 0.1, 2]} />
+          <meshStandardMaterial color="#ff0000" />
+        </mesh>
+        <mesh position={[1.2, 0, 0.5]}>
+          <boxGeometry args={[1.6, 0.1, 2]} />
+          <meshStandardMaterial color="#ff0000" />
+        </mesh>
+        
+        {/* Vertical tail */}
+        <mesh position={[0, 0.6, 1.5]}>
+          <boxGeometry args={[0.1, 1, 0.8]} />
+          <meshStandardMaterial color="#ff0000" />
+        </mesh>
+        
+        {/* Engine thrusters */}
+        <mesh position={[-0.3, -0.2, 1.5]}>
+          <cylinderGeometry args={[0.15, 0.15, 0.6]} />
+          <meshStandardMaterial color="#660000" />
+        </mesh>
+        <mesh position={[0.3, -0.2, 1.5]}>
+          <cylinderGeometry args={[0.15, 0.15, 0.6]} />
+          <meshStandardMaterial color="#660000" />
+        </mesh>
+        
         {/* Engine glow */}
-        <mesh position={[0, 0, 1.8]}>
+        <mesh position={[-0.3, -0.2, 1.8]}>
           <sphereGeometry args={[0.2, 8, 8]} />
-          <meshBasicMaterial color="#ffff00" />
+          <meshBasicMaterial color="#ffaa00" />
+        </mesh>
+        <mesh position={[0.3, -0.2, 1.8]}>
+          <sphereGeometry args={[0.2, 8, 8]} />
+          <meshBasicMaterial color="#ffaa00" />
         </mesh>
       </group>
 

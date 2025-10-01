@@ -81,6 +81,19 @@ export default function SolarSystem() {
       {/* Sun light */}
       <pointLight position={[0, 0, 0]} intensity={2} distance={800} color="#ffffff" />
 
+      {/* Orbit rings - stationary at sun center */}
+      {planets.map((planet) => (
+        <mesh key={`orbit-${planet.name}`} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+          <ringGeometry args={[planet.orbitRadius - 0.5, planet.orbitRadius + 0.5, 128]} />
+          <meshBasicMaterial 
+            color="#444444" 
+            transparent 
+            opacity={0.2} 
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+
       {/* Planets */}
       {planets.map((planet, index) => (
         <group key={planet.name} ref={(el) => (planetRefs.current[index] = el)}>
@@ -127,17 +140,6 @@ export default function SolarSystem() {
               />
             </mesh>
           )}
-
-          {/* Orbit path visualization */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-planet.orbitRadius, 0, 0]}>
-            <ringGeometry args={[planet.orbitRadius - 0.5, planet.orbitRadius + 0.5, 128]} />
-            <meshBasicMaterial 
-              color="#444444" 
-              transparent 
-              opacity={0.2} 
-              side={THREE.DoubleSide}
-            />
-          </mesh>
         </group>
       ))}
     </group>

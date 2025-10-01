@@ -82,7 +82,7 @@ export default function SolarSystem() {
       </mesh>
 
       {/* Sun light */}
-      <pointLight position={[0, 0, 0]} intensity={2} distance={800} color="#ffffff" />
+      <pointLight position={[0, 0, 0]} intensity={4} distance={1000} color="#ffffff" />
 
       {/* Orbit rings - stationary at sun center */}
       {planets.map((planet) => (

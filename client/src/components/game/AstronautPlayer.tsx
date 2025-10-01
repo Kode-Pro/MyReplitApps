@@ -28,7 +28,7 @@ export default function AstronautPlayer() {
     if (!meshRef.current) return;
 
     const controls = getKeys();
-    const speed = 8;
+    const speed = 5;
 
     // Check if moving
     const isMoving = controls.forward || controls.backward || controls.left || controls.right;
@@ -51,8 +51,8 @@ export default function AstronautPlayer() {
     if (isMoving) {
       walkTime.current += delta * 8;
       
-      const legSwing = Math.sin(walkTime.current) * 0.4;
-      const armSwing = Math.sin(walkTime.current) * 0.3;
+      const legSwing = Math.sin(walkTime.current) * 0.8;
+      const armSwing = Math.sin(walkTime.current) * 0.6;
       
       if (leftLegRef.current) {
         leftLegRef.current.rotation.x = legSwing;

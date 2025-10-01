@@ -29,7 +29,7 @@ function PlanetPlayer() {
     if (!meshRef.current) return;
 
     const controls = getKeys();
-    const speed = 5;
+    const speed = 3;
 
     // WASD movement
     if (controls.forward) position.current.z -= speed * delta;

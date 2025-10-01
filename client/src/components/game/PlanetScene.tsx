@@ -126,6 +126,24 @@ function PlanetPlayer() {
   );
 }
 
+function FollowCamera() {
+  const cameraRef = useRef<THREE.PerspectiveCamera>(null);
+  const { playerPosition } = useSpaceGame();
+
+  useFrame(() => {
+    if (!cameraRef.current) return;
+    
+    // Position camera behind and above the player
+    const offset = new THREE.Vector3(0, 6, 10);
+    cameraRef.current.position.copy(playerPosition).add(offset);
+    
+    // Look at the player
+    cameraRef.current.lookAt(playerPosition);
+  });
+
+  return <PerspectiveCamera ref={cameraRef} makeDefault fov={60} />;
+}
+
 export default function PlanetScene() {
   const { leavePlanet, currentPlanet } = useSpaceGame();
   
@@ -143,7 +161,7 @@ export default function PlanetScene() {
 
   return (
     <KeyboardControls map={keyMap}>
-      <PerspectiveCamera makeDefault position={[0, 15, 20]} fov={60} />
+      <FollowCamera />
 
       {/* Ambient light */}
       <ambientLight intensity={0.4} />

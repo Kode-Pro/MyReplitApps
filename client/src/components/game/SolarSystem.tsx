@@ -7,7 +7,7 @@ import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 const planets = [
   { name: 'Mercury', radius: 3, orbitRadius: 40, color: '#8C7853', speed: 0.04 },
   { name: 'Venus', radius: 6, orbitRadius: 70, color: '#FFC649', speed: 0.03 },
-  { name: 'Earth', radius: 6.5, orbitRadius: 100, color: '#1166dd', speed: 0.02, hasLand: true },
+  { name: 'Earth', radius: 6.5, orbitRadius: 100, color: '#33aa55', speed: 0.02, hasLand: true },
   { name: 'Mars', radius: 4, orbitRadius: 150, color: '#CD5C5C', speed: 0.015 },
   { name: 'Jupiter', radius: 14, orbitRadius: 260, color: '#DAA520', speed: 0.008 },
   { name: 'Saturn', radius: 12, orbitRadius: 360, color: '#F4A460', speed: 0.006, hasRings: true },

@@ -38,6 +38,7 @@ interface SpaceGameState {
   pickaxeLevel: number;
   spaceshipPosition: THREE.Vector3;
   spaceshipRotation: THREE.Euler;
+  cameraRotation: number;
   health: number;
   enemyPosition: THREE.Vector3;
   bullets: Bullet[];
@@ -52,6 +53,7 @@ interface SpaceGameState {
   addGems: (amount: number) => void;
   updateSpaceshipPosition: (position: THREE.Vector3) => void;
   updateSpaceshipRotation: (rotation: THREE.Euler) => void;
+  updateCameraRotation: (rotation: number) => void;
   updateEnemyPosition: (position: THREE.Vector3) => void;
   addBullet: (position: THREE.Vector3, direction: THREE.Vector3) => void;
   updateBullets: (bullets: Bullet[]) => void;
@@ -79,6 +81,7 @@ export const useSpaceGame = create<SpaceGameState>()(
     pickaxeLevel: 1,
     spaceshipPosition: new THREE.Vector3(0, -50, -50),
     spaceshipRotation: new THREE.Euler(0, 0, 0),
+    cameraRotation: 0,
     health: 100,
     enemyPosition: new THREE.Vector3(30, 10, -30),
     bullets: [],
@@ -126,6 +129,10 @@ export const useSpaceGame = create<SpaceGameState>()(
     
     updateSpaceshipRotation: (rotation: THREE.Euler) => {
       set({ spaceshipRotation: rotation.clone() });
+    },
+    
+    updateCameraRotation: (rotation: number) => {
+      set({ cameraRotation: rotation });
     },
     
     updateEnemyPosition: (position: THREE.Vector3) => {

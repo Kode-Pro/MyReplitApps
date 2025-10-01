@@ -17,7 +17,7 @@ enum Controls {
 export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updateSpaceshipPosition, updateSpaceshipRotation } = useSpaceGame();
+  const { updateSpaceshipPosition, updateSpaceshipRotation, cameraRotation } = useSpaceGame();
   
   const position = useRef(new THREE.Vector3(0, -50, -50));
   const rotation = useRef(new THREE.Euler(0, 0, 0));
@@ -51,18 +51,28 @@ export default function Spaceship() {
     const speed = 30; // Direct movement speed (units per second)
     const rotationSpeed = 1;
 
-    // Handle direct movement (no velocity accumulation)
+    // Calculate movement direction based on camera rotation
+    const forwardX = -Math.sin(cameraRotation);
+    const forwardZ = -Math.cos(cameraRotation);
+    const rightX = Math.cos(cameraRotation);
+    const rightZ = -Math.sin(cameraRotation);
+
+    // Handle camera-relative movement
     if (controls.forward) {
-      position.current.z -= speed * delta;
+      position.current.x += forwardX * speed * delta;
+      position.current.z += forwardZ * speed * delta;
     }
     if (controls.backward) {
-      position.current.z += speed * delta;
+      position.current.x -= forwardX * speed * delta;
+      position.current.z -= forwardZ * speed * delta;
     }
     if (controls.left) {
-      position.current.x -= speed * delta;
+      position.current.x -= rightX * speed * delta;
+      position.current.z -= rightZ * speed * delta;
     }
     if (controls.right) {
-      position.current.x += speed * delta;
+      position.current.x += rightX * speed * delta;
+      position.current.z += rightZ * speed * delta;
     }
     if (controls.up) {
       position.current.y += speed * delta;

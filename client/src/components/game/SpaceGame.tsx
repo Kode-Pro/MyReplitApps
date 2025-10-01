@@ -12,7 +12,7 @@ import PlanetScene from "./PlanetScene.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
-  const { gameState, spaceshipPosition } = useSpaceGame();
+  const { gameState, spaceshipPosition, updateCameraRotation } = useSpaceGame();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const [cameraRotation, setCameraRotation] = useState({ horizontal: 0, vertical: 0 });
   const mouseDownRef = useRef(false);
@@ -35,8 +35,8 @@ export default function SpaceGame() {
     const handleMouseMove = (e: MouseEvent) => {
       if (mouseDownRef.current) {
         setCameraRotation(prev => ({
-          horizontal: prev.horizontal - e.movementX * 0.003,
-          vertical: Math.max(-Math.PI / 3, Math.min(Math.PI / 3, prev.vertical - e.movementY * 0.003))
+          horizontal: prev.horizontal - e.movementX * 0.008,
+          vertical: Math.max(-Math.PI / 3, Math.min(Math.PI / 3, prev.vertical - e.movementY * 0.008))
         }));
       }
     };
@@ -57,6 +57,11 @@ export default function SpaceGame() {
       window.removeEventListener('contextmenu', handleContextMenu);
     };
   }, []);
+
+  // Update camera rotation in store when it changes
+  useEffect(() => {
+    updateCameraRotation(cameraRotation.horizontal);
+  }, [cameraRotation.horizontal, updateCameraRotation]);
 
   // Update camera to follow spaceship with rotation
   useFrame(() => {

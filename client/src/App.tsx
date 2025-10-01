@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import "@fontsource/inter";
 import SpaceGame from "./components/game/SpaceGame";
@@ -27,6 +27,19 @@ const controls = [
 // Main App component
 function App() {
   const { gameState, startGame, resetGame, gems } = useSpaceGame();
+  const [showTutorial, setShowTutorial] = useState(false);
+
+  const handleStartGame = () => {
+    setShowTutorial(false);
+    startGame();
+  };
+
+  // Ensure tutorial closes when game starts
+  useEffect(() => {
+    if (gameState === 'playing') {
+      setShowTutorial(false);
+    }
+  }, [gameState]);
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
@@ -53,8 +66,104 @@ function App() {
           <p style={{ fontSize: '1.2rem', marginBottom: '3rem', color: '#aaa' }}>
             Land on planets and mine gems with your pickaxe!
           </p>
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <button
+              onClick={handleStartGame}
+              style={{
+                fontSize: '1.5rem',
+                padding: '1rem 3rem',
+                backgroundColor: '#00ffff',
+                color: '#000',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                transition: 'transform 0.2s',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            >
+              PLAY
+            </button>
+            <button
+              onClick={() => setShowTutorial(true)}
+              style={{
+                fontSize: '1.5rem',
+                padding: '1rem 3rem',
+                backgroundColor: '#ffaa00',
+                color: '#000',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                transition: 'transform 0.2s',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            >
+              TUTORIAL
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Tutorial Screen */}
+      {showTutorial && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(0, 0, 17, 0.95)',
+          zIndex: 15,
+          color: 'white',
+          fontFamily: 'Inter, sans-serif'
+        }}>
+          <h1 style={{ fontSize: '3rem', marginBottom: '2rem', textShadow: '0 0 20px #ffaa00' }}>
+            📚 HOW TO PLAY
+          </h1>
+          
+          <div style={{ 
+            maxWidth: '800px', 
+            padding: '2rem', 
+            backgroundColor: 'rgba(0, 50, 100, 0.3)',
+            borderRadius: '12px',
+            marginBottom: '2rem'
+          }}>
+            <div style={{ marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#00ffff' }}>
+                💎 Collecting Space Rocks
+              </h2>
+              <p style={{ fontSize: '1.2rem', lineHeight: '1.8', color: '#ddd' }}>
+                • Fly your spaceship to different planets in the solar system<br/>
+                • Get close to a planet and press the <strong>LAND</strong> button when it appears<br/>
+                • Use <strong>WASD keys</strong> to walk around on the planet surface<br/>
+                • Click on glowing rocks to mine them and collect gems<br/>
+                • Different planets have different colored rocks worth different gems!
+              </p>
+            </div>
+
+            <div>
+              <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#ff6666' }}>
+                🚀 Avoiding Enemy Spaceships
+              </h2>
+              <p style={{ fontSize: '1.2rem', lineHeight: '1.8', color: '#ddd' }}>
+                • Watch out for red enemy spaceships flying around!<br/>
+                • If an enemy ship touches you, you'll take damage<br/>
+                • Use <strong>WASD keys</strong> to move and <strong>Q/E keys</strong> to go up/down<br/>
+                • Right-click and drag your mouse to look around and change direction<br/>
+                • Keep moving to dodge enemies and stay alive!
+              </p>
+            </div>
+          </div>
+
           <button
-            onClick={startGame}
+            onClick={() => setShowTutorial(false)}
             style={{
               fontSize: '1.5rem',
               padding: '1rem 3rem',
@@ -69,7 +178,7 @@ function App() {
             onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
             onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
           >
-            PLAY
+            GOT IT!
           </button>
         </div>
       )}

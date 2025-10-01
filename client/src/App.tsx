@@ -26,7 +26,7 @@ const controls = [
 
 // Main App component
 function App() {
-  const { gameState, startGame, resetGame, score } = useSpaceGame();
+  const { gameState, startGame, resetGame, gems } = useSpaceGame();
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
@@ -47,11 +47,11 @@ function App() {
           color: 'white',
           fontFamily: 'Inter, sans-serif'
         }}>
-          <h1 style={{ fontSize: '4rem', marginBottom: '2rem', textShadow: '0 0 20px #00ffff' }}>
-            SPACE ROCKS
+          <h1 style={{ fontSize: '4rem', marginBottom: '2rem', textShadow: '0 0 20px #ffaa00' }}>
+            💎 PLANET MINER 💎
           </h1>
           <p style={{ fontSize: '1.2rem', marginBottom: '3rem', color: '#aaa' }}>
-            Collect rocks while dodging enemy fire!
+            Land on planets and mine gems with your pickaxe!
           </p>
           <button
             onClick={startGame}
@@ -95,7 +95,7 @@ function App() {
             GAME OVER
           </h1>
           <p style={{ fontSize: '2rem', marginBottom: '3rem', color: '#fff' }}>
-            Final Score: {score}
+            💎 Gems Collected: {gems}
           </p>
           <button
             onClick={resetGame}

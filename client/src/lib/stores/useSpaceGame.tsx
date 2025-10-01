@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import * as THREE from "three";
+import { generatePlanetRocks } from "../planetConfig";
 
 interface Bullet {
   id: string;
@@ -9,19 +10,32 @@ interface Bullet {
   active: boolean;
 }
 
-type GameState = 'menu' | 'playing' | 'gameOver' | 'onEarth';
+type GameState = 'menu' | 'playing' | 'gameOver' | 'onEarth' | 'onPlanet';
+type PlanetName = 'venus' | 'mercury' | 'mars' | 'uranus' | 'neptune' | null;
+
+interface MiningState {
+  isActive: boolean;
+  rockId: string | null;
+  requiredTaps: number;
+  currentTaps: number;
+  planet: PlanetName;
+  gemValue: number;
+}
+
+interface PlanetRock {
+  id: string;
+  position: THREE.Vector3;
+  rotation: THREE.Euler;
+  color: string;
+  gemValue: number;
+  mined: boolean;
+}
 
 interface SpaceGameState {
   gameState: GameState;
-  score: number;
-  rocks: Array<{
-    id: string;
-    position: THREE.Vector3;
-    rotation: THREE.Euler;
-    collected: boolean;
-    type: 'gray' | 'red';
-    points: number;
-  }>;
+  gems: number;
+  currentPlanet: PlanetName;
+  pickaxeLevel: number;
   spaceshipPosition: THREE.Vector3;
   spaceshipRotation: THREE.Euler;
   health: number;
@@ -29,69 +43,40 @@ interface SpaceGameState {
   bullets: Bullet[];
   onEarth: boolean;
   playerPosition: THREE.Vector3;
-  inventory: {
-    speedBoost: number;
-    shield: number;
-    rapidFire: number;
-  };
+  miningState: MiningState;
+  planetRocks: Record<string, PlanetRock[]>;
   
   // Actions
   setGameState: (state: GameState) => void;
   startGame: () => void;
-  collectRock: (rockId: string) => void;
+  addGems: (amount: number) => void;
   updateSpaceshipPosition: (position: THREE.Vector3) => void;
   updateSpaceshipRotation: (rotation: THREE.Euler) => void;
   updateEnemyPosition: (position: THREE.Vector3) => void;
   addBullet: (position: THREE.Vector3, direction: THREE.Vector3) => void;
   updateBullets: (bullets: Bullet[]) => void;
-  initializeRocks: () => void;
   resetGame: () => void;
   takeDamage: (amount: number) => void;
   landOnEarth: () => void;
   leaveEarth: () => void;
+  landOnPlanet: (planet: PlanetName) => void;
+  leavePlanet: () => void;
   updatePlayerPosition: (position: THREE.Vector3) => void;
-  buyItem: (item: 'speedBoost' | 'shield' | 'rapidFire', cost: number) => boolean;
+  buyPickaxe: (cost: number) => boolean;
+  startMining: (rockId: string, planet: PlanetName, gemValue: number) => void;
+  tapMine: () => void;
+  completeMining: () => void;
+  cancelMining: () => void;
+  getPlanetRocks: (planet: string) => PlanetRock[];
+  markRockMined: (planet: string, rockId: string) => void;
 }
-
-// Pre-calculate rock positions to avoid Math.random() in render
-const generateRockPositions = (): Array<{
-  id: string;
-  position: THREE.Vector3;
-  rotation: THREE.Euler;
-  collected: boolean;
-  type: 'gray' | 'red';
-  points: number;
-}> => {
-  const rocks = [];
-  for (let i = 0; i < 100; i++) {
-    // 30% chance of red rock (worth 2 points), 70% gray rock (worth 1 point)
-    const isRed = Math.random() < 0.3;
-    
-    rocks.push({
-      id: `rock-${i}`,
-      position: new THREE.Vector3(
-        (Math.random() - 0.5) * 1200, // X: -600 to 600
-        (Math.random() - 0.5) * 300,  // Y: -150 to 150
-        (Math.random() - 0.5) * 1200  // Z: -600 to 600
-      ),
-      rotation: new THREE.Euler(
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2,
-        Math.random() * Math.PI * 2
-      ),
-      collected: false,
-      type: (isRed ? 'red' : 'gray') as 'gray' | 'red',
-      points: isRed ? 2 : 1
-    });
-  }
-  return rocks;
-};
 
 export const useSpaceGame = create<SpaceGameState>()(
   subscribeWithSelector((set, get) => ({
     gameState: 'menu',
-    score: 0,
-    rocks: [],
+    gems: 0,
+    currentPlanet: null,
+    pickaxeLevel: 1,
     spaceshipPosition: new THREE.Vector3(0, -50, -50),
     spaceshipRotation: new THREE.Euler(0, 0, 0),
     health: 100,
@@ -99,10 +84,14 @@ export const useSpaceGame = create<SpaceGameState>()(
     bullets: [],
     onEarth: false,
     playerPosition: new THREE.Vector3(0, 0, 0),
-    inventory: {
-      speedBoost: 0,
-      shield: 0,
-      rapidFire: 0
+    planetRocks: {},
+    miningState: {
+      isActive: false,
+      rockId: null,
+      requiredTaps: 0,
+      currentTaps: 0,
+      planet: null,
+      gemValue: 0
     },
     
     setGameState: (state: GameState) => {
@@ -112,28 +101,23 @@ export const useSpaceGame = create<SpaceGameState>()(
     startGame: () => {
       set({
         gameState: 'playing',
-        score: 0,
-        rocks: generateRockPositions(),
+        gems: 0,
+        currentPlanet: null,
+        pickaxeLevel: 1,
         spaceshipPosition: new THREE.Vector3(0, -50, -50),
         spaceshipRotation: new THREE.Euler(0, 0, 0),
         health: 100,
         enemyPosition: new THREE.Vector3(30, 10, -30),
-        bullets: []
+        bullets: [],
+        planetRocks: {},
+        onEarth: false
       });
       console.log("Game started!");
     },
     
-    collectRock: (rockId: string) => {
-      const rock = get().rocks.find(r => r.id === rockId);
-      if (!rock) return;
-      
-      set((state) => ({
-        rocks: state.rocks.map(r => 
-          r.id === rockId ? { ...r, collected: true } : r
-        ),
-        score: state.score + rock.points
-      }));
-      console.log(`${rock.type} rock collected! +${rock.points} points. Score: ${get().score}`);
+    addGems: (amount: number) => {
+      set((state) => ({ gems: state.gems + amount }));
+      console.log(`+${amount} gems! Total: ${get().gems}`);
     },
     
     updateSpaceshipPosition: (position: THREE.Vector3) => {
@@ -164,11 +148,6 @@ export const useSpaceGame = create<SpaceGameState>()(
       set({ bullets });
     },
     
-    initializeRocks: () => {
-      set({ rocks: generateRockPositions() });
-      console.log("Rocks initialized:", get().rocks.length);
-    },
-    
     takeDamage: (amount: number) => {
       const newHealth = Math.max(0, get().health - amount);
       set({ health: newHealth });
@@ -183,13 +162,15 @@ export const useSpaceGame = create<SpaceGameState>()(
     resetGame: () => {
       set({
         gameState: 'playing',
-        score: 0,
-        rocks: generateRockPositions(),
+        gems: 0,
+        currentPlanet: null,
+        pickaxeLevel: 1,
         spaceshipPosition: new THREE.Vector3(0, -50, -50),
         spaceshipRotation: new THREE.Euler(0, 0, 0),
         health: 100,
         enemyPosition: new THREE.Vector3(30, 10, -30),
         bullets: [],
+        planetRocks: {},
         onEarth: false
       });
       console.log("Game reset");
@@ -199,6 +180,7 @@ export const useSpaceGame = create<SpaceGameState>()(
       set({ 
         gameState: 'onEarth',
         onEarth: true,
+        currentPlanet: null,
         playerPosition: new THREE.Vector3(0, 0, 10)
       });
       console.log("Landed on Earth!");
@@ -212,25 +194,151 @@ export const useSpaceGame = create<SpaceGameState>()(
       console.log("Returning to space!");
     },
     
+    landOnPlanet: (planet: PlanetName) => {
+      set({ 
+        gameState: 'onPlanet',
+        currentPlanet: planet,
+        playerPosition: new THREE.Vector3(0, 1, 5)
+      });
+      console.log(`Landed on ${planet}!`);
+    },
+    
+    leavePlanet: () => {
+      set({ 
+        gameState: 'playing',
+        currentPlanet: null
+      });
+      console.log("Returning to space!");
+    },
+    
     updatePlayerPosition: (position: THREE.Vector3) => {
       set({ playerPosition: position.clone() });
     },
     
-    buyItem: (item: 'speedBoost' | 'shield' | 'rapidFire', cost: number) => {
-      const { score, inventory } = get();
-      if (score >= cost) {
+    buyPickaxe: (cost: number) => {
+      const { gems, pickaxeLevel } = get();
+      if (gems >= cost) {
         set({
-          score: score - cost,
-          inventory: {
-            ...inventory,
-            [item]: inventory[item] + 1
-          }
+          gems: gems - cost,
+          pickaxeLevel: pickaxeLevel + 1
         });
-        console.log(`Bought ${item} for ${cost} rocks. New inventory:`, get().inventory);
+        console.log(`Bought pickaxe upgrade! New level: ${get().pickaxeLevel}`);
         return true;
       }
-      console.log(`Not enough rocks! Need ${cost}, have ${score}`);
+      console.log(`Not enough gems! Need ${cost}, have ${gems}`);
       return false;
+    },
+    
+    startMining: (rockId: string, planet: PlanetName, gemValue: number) => {
+      const { pickaxeLevel } = get();
+      // Calculate required taps based on gem value and pickaxe level
+      // Base taps = gemValue * 10, reduced by pickaxe level
+      const baseTaps = gemValue * 10;
+      const requiredTaps = Math.max(3, baseTaps - (pickaxeLevel - 1) * 2);
+      
+      set({
+        miningState: {
+          isActive: true,
+          rockId,
+          requiredTaps,
+          currentTaps: 0,
+          planet,
+          gemValue
+        }
+      });
+      console.log(`Started mining! Need ${requiredTaps} taps for ${gemValue} gems`);
+    },
+    
+    tapMine: () => {
+      const { miningState } = get();
+      if (!miningState.isActive) return;
+      
+      const newTaps = miningState.currentTaps + 1;
+      set({
+        miningState: {
+          ...miningState,
+          currentTaps: newTaps
+        }
+      });
+      
+      if (newTaps >= miningState.requiredTaps) {
+        get().completeMining();
+      }
+    },
+    
+    completeMining: () => {
+      const { miningState } = get();
+      if (!miningState.isActive || !miningState.planet || !miningState.rockId) return;
+      
+      // Mark the rock as mined
+      get().markRockMined(miningState.planet, miningState.rockId);
+      
+      // Add gems
+      get().addGems(miningState.gemValue);
+      
+      // Clear mining state
+      set({
+        miningState: {
+          isActive: false,
+          rockId: null,
+          requiredTaps: 0,
+          currentTaps: 0,
+          planet: null,
+          gemValue: 0
+        }
+      });
+      console.log("Mining complete!");
+    },
+    
+    cancelMining: () => {
+      set({
+        miningState: {
+          isActive: false,
+          rockId: null,
+          requiredTaps: 0,
+          currentTaps: 0,
+          planet: null,
+          gemValue: 0
+        }
+      });
+      console.log("Mining cancelled");
+    },
+    
+    getPlanetRocks: (planet: string) => {
+      const { planetRocks } = get();
+      
+      // If rocks don't exist for this planet, generate them
+      if (!planetRocks[planet]) {
+        const newRocks = generatePlanetRocks(planet);
+        set({
+          planetRocks: {
+            ...planetRocks,
+            [planet]: newRocks
+          }
+        });
+        return newRocks;
+      }
+      
+      return planetRocks[planet];
+    },
+    
+    markRockMined: (planet: string, rockId: string) => {
+      const { planetRocks, miningState } = get();
+      
+      if (!planetRocks[planet]) return;
+      
+      const updatedRocks = planetRocks[planet].map(rock =>
+        rock.id === rockId ? { ...rock, mined: true } : rock
+      );
+      
+      set({
+        planetRocks: {
+          ...planetRocks,
+          [planet]: updatedRocks
+        }
+      });
+      
+      console.log(`Rock ${rockId} mined on ${planet}`);
     }
   }))
 );

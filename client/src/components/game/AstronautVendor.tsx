@@ -8,16 +8,22 @@ interface ShopUIProps {
 }
 
 function ShopUI({ onClose }: ShopUIProps) {
-  const { score, buyItem, leaveEarth } = useSpaceGame();
+  const { gems, pickaxeLevel, buyPickaxe, leaveEarth } = useSpaceGame();
 
-  const items = [
-    { id: 'speedBoost' as const, name: 'Speed Boost', cost: 10, description: 'Increase ship speed' },
-    { id: 'shield' as const, name: 'Shield', cost: 15, description: 'Extra protection' },
-    { id: 'rapidFire' as const, name: 'Rapid Fire', cost: 20, description: 'Faster shooting' }
+  // Pickaxe upgrade tiers
+  const pickaxes = [
+    { level: 2, name: 'Iron Pickaxe', cost: 10, description: 'Mine 2 taps faster' },
+    { level: 3, name: 'Steel Pickaxe', cost: 25, description: 'Mine 4 taps faster' },
+    { level: 4, name: 'Diamond Pickaxe', cost: 50, description: 'Mine 6 taps faster' },
+    { level: 5, name: 'Quantum Pickaxe', cost: 100, description: 'Mine 8 taps faster' },
   ];
 
-  const handleBuy = (item: typeof items[0]) => {
-    buyItem(item.id, item.cost);
+  const nextPickaxe = pickaxes.find(p => p.level === pickaxeLevel + 1);
+
+  const handleBuy = () => {
+    if (nextPickaxe) {
+      buyPickaxe(nextPickaxe.cost);
+    }
   };
 
   return (
@@ -26,53 +32,76 @@ function ShopUI({ onClose }: ShopUIProps) {
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
-      backgroundColor: 'rgba(0, 0, 17, 0.95)',
-      border: '2px solid #00ffff',
-      borderRadius: '12px',
+      backgroundColor: 'rgba(0, 17, 17, 0.95)',
+      border: '3px solid #ffaa00',
+      borderRadius: '16px',
       padding: '2rem',
       color: 'white',
-      fontFamily: 'Inter, sans-serif',
-      minWidth: '400px',
-      zIndex: 100
+      fontFamily: 'Arial, sans-serif',
+      minWidth: '450px',
+      zIndex: 100,
+      boxShadow: '0 0 40px rgba(255, 170, 0, 0.4)'
     }}>
-      <h2 style={{ margin: '0 0 1rem 0', color: '#00ffff' }}>Space Shop</h2>
-      <p style={{ margin: '0 0 1.5rem 0', color: '#aaa' }}>
-        Your Rocks: {score}
+      <h2 style={{ margin: '0 0 1rem 0', color: '#ffaa00', fontSize: '28px' }}>⛏️ Pickaxe Shop</h2>
+      <p style={{ margin: '0 0 1.5rem 0', color: '#aaa', fontSize: '18px' }}>
+        💎 Your Gems: <span style={{ color: '#ffaa00', fontWeight: 'bold' }}>{gems}</span>
+      </p>
+      <p style={{ margin: '0 0 1.5rem 0', color: '#00ffff', fontSize: '16px' }}>
+        Current Pickaxe Level: <span style={{ fontWeight: 'bold' }}>{pickaxeLevel}</span>
       </p>
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        {items.map(item => (
-          <div key={item.id} style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            padding: '1rem',
-            marginBottom: '0.5rem',
-            borderRadius: '8px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
-            <div>
-              <div style={{ fontWeight: 'bold', color: '#00ffff' }}>{item.name}</div>
-              <div style={{ fontSize: '0.9rem', color: '#aaa' }}>{item.description}</div>
-            </div>
-            <button
-              onClick={() => handleBuy(item)}
-              disabled={score < item.cost}
-              style={{
-                padding: '0.5rem 1rem',
-                backgroundColor: score >= item.cost ? '#00ffff' : '#555',
-                color: score >= item.cost ? '#000' : '#999',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: score >= item.cost ? 'pointer' : 'not-allowed',
-                fontWeight: 'bold'
-              }}
-            >
-              {item.cost} Rocks
-            </button>
+      {nextPickaxe ? (
+        <div style={{
+          backgroundColor: 'rgba(255, 170, 0, 0.15)',
+          padding: '1.5rem',
+          marginBottom: '1.5rem',
+          borderRadius: '12px',
+          border: '2px solid #ffaa00'
+        }}>
+          <div style={{ fontWeight: 'bold', color: '#ffaa00', fontSize: '20px', marginBottom: '0.5rem' }}>
+            {nextPickaxe.name}
           </div>
-        ))}
-      </div>
+          <div style={{ fontSize: '16px', color: '#ccc', marginBottom: '1rem' }}>
+            {nextPickaxe.description}
+          </div>
+          <button
+            onClick={handleBuy}
+            disabled={gems < nextPickaxe.cost}
+            style={{
+              width: '100%',
+              padding: '1rem',
+              backgroundColor: gems >= nextPickaxe.cost ? '#ffaa00' : '#555',
+              color: gems >= nextPickaxe.cost ? '#000' : '#999',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: gems >= nextPickaxe.cost ? 'pointer' : 'not-allowed',
+              fontWeight: 'bold',
+              fontSize: '18px',
+              transition: 'transform 0.1s'
+            }}
+            onMouseEnter={(e) => gems >= nextPickaxe.cost && (e.currentTarget.style.transform = 'scale(1.05)')}
+            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+          >
+            💎 Buy for {nextPickaxe.cost} Gems
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          backgroundColor: 'rgba(0, 255, 0, 0.15)',
+          padding: '1.5rem',
+          marginBottom: '1.5rem',
+          borderRadius: '12px',
+          border: '2px solid #00ff00',
+          textAlign: 'center'
+        }}>
+          <div style={{ fontSize: '24px', color: '#00ff00', fontWeight: 'bold' }}>
+            🏆 MAX LEVEL REACHED!
+          </div>
+          <div style={{ fontSize: '16px', color: '#aaa', marginTop: '0.5rem' }}>
+            You have the best pickaxe available
+          </div>
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: '1rem' }}>
         <button
@@ -201,19 +230,20 @@ export default function AstronautVendor() {
             bottom: '20%',
             left: '50%',
             transform: 'translateX(-50%)',
-            backgroundColor: 'rgba(0, 0, 17, 0.9)',
+            backgroundColor: 'rgba(0, 17, 17, 0.9)',
             color: 'white',
             padding: '1rem 2rem',
             borderRadius: '8px',
-            fontFamily: 'Inter, sans-serif',
-            zIndex: 100
+            fontFamily: 'Arial, sans-serif',
+            zIndex: 100,
+            border: '2px solid #ffaa00'
           }}>
             <p style={{ margin: '0 0 0.5rem 0' }}>Press E to talk to vendor</p>
             <button
               onClick={() => setShowShop(true)}
               style={{
                 padding: '0.5rem 1.5rem',
-                backgroundColor: '#00ffff',
+                backgroundColor: '#ffaa00',
                 color: '#000',
                 border: 'none',
                 borderRadius: '6px',
@@ -222,7 +252,7 @@ export default function AstronautVendor() {
                 width: '100%'
               }}
             >
-              Open Shop
+              Open Pickaxe Shop
             </button>
           </div>
         </Html>

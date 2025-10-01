@@ -3,16 +3,16 @@ import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 import Spaceship from "./Spaceship.tsx";
-import SpaceRock from "./SpaceRock.tsx";
 import Starfield from "./Starfield.tsx";
 import GameHUD from "./GameHUD.tsx";
 import EnemyShip from "./EnemyShip.tsx";
 import SolarSystem from "./SolarSystem.tsx";
 import EarthScene from "./EarthScene.tsx";
+import PlanetScene from "./PlanetScene.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
-  const { gameState, rocks, spaceshipPosition } = useSpaceGame();
+  const { gameState, spaceshipPosition } = useSpaceGame();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
 
   // Update camera to look at spaceship
@@ -30,6 +30,11 @@ export default function SpaceGame() {
   // Show Earth scene when landed
   if (gameState === 'onEarth') {
     return <EarthScene />;
+  }
+
+  // Show planet scene when on a planet
+  if (gameState === 'onPlanet') {
+    return <PlanetScene />;
   }
 
   return (
@@ -53,20 +58,6 @@ export default function SpaceGame() {
           <Spaceship />
           <EnemyShip />
           <SolarSystem />
-          
-          {/* Render all rocks */}
-          {rocks.map((rock) => (
-            !rock.collected && (
-              <SpaceRock
-                key={rock.id}
-                id={rock.id}
-                position={rock.position}
-                rotation={rock.rotation}
-                type={rock.type}
-                points={rock.points}
-              />
-            )
-          ))}
           
           {/* HUD */}
           <GameHUD />

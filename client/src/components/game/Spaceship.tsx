@@ -14,12 +14,10 @@ enum Controls {
   down = 'down',
 }
 
-const ROCK_COLLECTION_DISTANCE = 5;
-
 export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updateSpaceshipPosition, updateSpaceshipRotation, rocks, collectRock } = useSpaceGame();
+  const { updateSpaceshipPosition, updateSpaceshipRotation } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, -50, -50));
@@ -129,16 +127,6 @@ export default function Spaceship() {
     // Apply transforms
     meshRef.current.position.copy(position.current);
     meshRef.current.rotation.copy(rotation.current);
-
-    // Proximity-based rock collection
-    rocks.forEach((rock) => {
-      if (!rock.collected) {
-        const distance = position.current.distanceTo(rock.position);
-        if (distance < ROCK_COLLECTION_DISTANCE) {
-          collectRock(rock.id);
-        }
-      }
-    });
 
     // Update store
     updateSpaceshipPosition(position.current);

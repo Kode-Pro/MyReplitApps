@@ -3,22 +3,56 @@ import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { useAudio } from "../../lib/stores/useAudio";
 import { EARTH_POSITION } from "./Earth";
+import { planets } from "./SolarSystem";
+import { PLANET_CONFIGS } from "../../lib/planetConfig";
 
-const LANDING_DISTANCE = 15;
+const LANDING_DISTANCE = 20;
 const SUN_POSITION = new THREE.Vector3(0, 0, 0);
 
+// Planet positions (calculated based on orbital radii from SolarSystem)
+const PLANET_POSITIONS = {
+  venus: new THREE.Vector3(70, 0, 0), // Will be updated by orbital motion
+  mercury: new THREE.Vector3(40, 0, 0),
+  mars: new THREE.Vector3(150, 0, 0),
+  uranus: new THREE.Vector3(400, 0, 0),
+  neptune: new THREE.Vector3(560, 0, 0)
+};
+
 export default function GameHUD() {
-  const { score, health, resetGame, spaceshipPosition, landOnEarth } = useSpaceGame();
+  const { gems, health, resetGame, spaceshipPosition, landOnEarth, landOnPlanet, pickaxeLevel } = useSpaceGame();
   const { toggleMute, isMuted } = useAudio();
   
   const distanceToEarth = spaceshipPosition.distanceTo(EARTH_POSITION);
   const distanceToSun = spaceshipPosition.distanceTo(SUN_POSITION);
-  const canLand = distanceToEarth < LANDING_DISTANCE;
+  const canLandEarth = distanceToEarth < LANDING_DISTANCE;
   
-  // Debug logging
-  if (distanceToEarth < 30) {
-    console.log(`Distance to Earth: ${distanceToEarth.toFixed(1)}, Can land: ${canLand}`);
-  }
+  // Check which planet is nearby
+  let nearbyPlanet: { name: string, distance: number } | null = null;
+  
+  // Calculate current planet positions based on orbital motion (approximate)
+  const currentTime = Date.now() / 1000;
+  planets.forEach((planet) => {
+    if (planet.name === 'Earth') return;
+    if (!PLANET_CONFIGS[planet.name.toLowerCase()]) return;
+    
+    const angle = currentTime * planet.speed;
+    const planetPos = new THREE.Vector3(
+      Math.cos(angle) * planet.orbitRadius,
+      0,
+      Math.sin(angle) * planet.orbitRadius
+    );
+    
+    const distance = spaceshipPosition.distanceTo(planetPos);
+    if (distance < LANDING_DISTANCE) {
+      nearbyPlanet = { name: planet.name, distance };
+    }
+  });
+
+  const handlePlanetLand = () => {
+    if (!nearbyPlanet) return;
+    const planetKey = nearbyPlanet.name.toLowerCase() as 'venus' | 'mercury' | 'mars' | 'uranus' | 'neptune';
+    landOnPlanet(planetKey);
+  };
 
   return (
     <Html fullscreen>
@@ -38,9 +72,12 @@ export default function GameHUD() {
           border: '1px solid rgba(255,255,255,0.2)'
         }}
       >
-        <div>Score: {score}</div>
+        <div>💎 Gems: {gems}</div>
         <div style={{ color: health > 50 ? '#44ff44' : health > 25 ? '#ffaa00' : '#ff4444' }}>
           Health: {health}%
+        </div>
+        <div style={{ fontSize: '16px', marginTop: '10px', color: '#ffaa00' }}>
+          ⛏️ Pickaxe Level: {pickaxeLevel}
         </div>
         <div style={{ fontSize: '14px', marginTop: '10px', color: '#cccccc' }}>
           WASD / Arrow Keys: Move<br/>
@@ -49,15 +86,10 @@ export default function GameHUD() {
         <div style={{ fontSize: '16px', marginTop: '10px', color: distanceToSun < 30 ? '#ff4444' : '#ffaa00' }}>
           ☀️ Sun: {distanceToSun.toFixed(0)} units {distanceToSun < 30 ? '⚠️ DANGER!' : ''}
         </div>
-        {distanceToEarth < 100 && (
-          <div style={{ fontSize: '16px', marginTop: '5px', color: '#00ddff' }}>
-            🌍 Earth: {distanceToEarth.toFixed(0)} units
-          </div>
-        )}
       </div>
 
-      {/* Landing prompt */}
-      {canLand && (
+      {/* Earth landing prompt */}
+      {canLandEarth && (
         <div
           style={{
             position: 'fixed',
@@ -77,7 +109,7 @@ export default function GameHUD() {
           }}
         >
           <div style={{ marginBottom: '15px', color: '#00ffff', fontSize: '24px', fontWeight: 'bold' }}>
-            🌍 EARTH LANDING ZONE
+            🌍 EARTH - SHOP
           </div>
           <button
             onClick={landOnEarth}
@@ -93,19 +125,60 @@ export default function GameHUD() {
               boxShadow: '0 4px 8px rgba(0, 0, 0, 0.5)',
               transition: 'all 0.2s'
             }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = '#00ffff';
-              e.currentTarget.style.transform = 'scale(1.05)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.backgroundColor = '#00ffff';
-              e.currentTarget.style.transform = 'scale(1)';
-            }}
           >
             LAND ON EARTH
           </button>
         </div>
       )}
+
+      {/* Planet landing prompt */}
+      {nearbyPlanet && !canLandEarth && (() => {
+        const planet = nearbyPlanet;
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              bottom: '30%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 1000,
+              background: 'rgba(50, 0, 100, 0.95)',
+              color: 'white',
+              padding: '20px 40px',
+              borderRadius: '12px',
+              fontSize: '20px',
+              fontFamily: 'Arial, sans-serif',
+              textAlign: 'center',
+              border: '3px solid #ff00ff',
+              boxShadow: '0 0 30px rgba(255, 0, 255, 0.8)'
+            }}
+          >
+            <div style={{ marginBottom: '15px', color: '#ff00ff', fontSize: '24px', fontWeight: 'bold' }}>
+              ⛏️ {planet.name.toUpperCase()} - MINING ZONE
+            </div>
+            <div style={{ fontSize: '16px', marginBottom: '15px', color: '#ccc' }}>
+              {PLANET_CONFIGS[planet.name.toLowerCase()]?.gemValue || 1} gems per rock
+            </div>
+            <button
+              onClick={handlePlanetLand}
+              style={{
+                padding: '15px 40px',
+                backgroundColor: '#ff00ff',
+                color: '#000',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '20px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.5)',
+                transition: 'all 0.2s'
+              }}
+            >
+              LAND ON {planet.name.toUpperCase()}
+            </button>
+          </div>
+        );
+      })()}
       
       {/* Game controls */}
       <div 

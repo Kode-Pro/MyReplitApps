@@ -1,0 +1,206 @@
+import { useRef, useState, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { PerspectiveCamera, Html, KeyboardControls } from "@react-three/drei";
+import { useKeyboardControls } from "@react-three/drei";
+import * as THREE from "three";
+import { useSpaceGame } from "../../lib/stores/useSpaceGame";
+import { PLANET_CONFIGS, generatePlanetRocks } from "../../lib/planetConfig";
+import MiningModal from "./MiningModal.tsx";
+
+enum Controls {
+  forward = 'forward',
+  backward = 'backward',
+  left = 'left',
+  right = 'right',
+}
+
+function PlanetPlayer() {
+  const meshRef = useRef<THREE.Group>(null);
+  const [subscribe, getKeys] = useKeyboardControls<Controls>();
+  const { updatePlayerPosition, playerPosition, currentPlanet, startMining, getPlanetRocks } = useSpaceGame();
+  
+  const position = useRef(playerPosition.clone());
+  const [nearRock, setNearRock] = useState<{id: string, gemValue: number} | null>(null);
+
+  // Get rocks for the current planet from store
+  const planetRocks = currentPlanet ? getPlanetRocks(currentPlanet) : [];
+
+  useFrame((state, delta) => {
+    if (!meshRef.current) return;
+
+    const controls = getKeys();
+    const speed = 5;
+
+    // WASD movement
+    if (controls.forward) position.current.z -= speed * delta;
+    if (controls.backward) position.current.z += speed * delta;
+    if (controls.left) position.current.x -= speed * delta;
+    if (controls.right) position.current.x += speed * delta;
+
+    // Keep player on ground
+    position.current.y = 1;
+
+    // Boundary limits
+    position.current.x = Math.max(-15, Math.min(15, position.current.x));
+    position.current.z = Math.max(-15, Math.min(15, position.current.z));
+
+    meshRef.current.position.copy(position.current);
+    updatePlayerPosition(position.current);
+
+    // Check proximity to rocks
+    let closeRock = null;
+    for (const rock of planetRocks) {
+      if (!rock.mined) {
+        const distance = position.current.distanceTo(rock.position);
+        if (distance < 2) {
+          closeRock = { id: rock.id, gemValue: rock.gemValue };
+          break;
+        }
+      }
+    }
+    setNearRock(closeRock);
+  });
+
+  const handleMine = () => {
+    if (nearRock && currentPlanet) {
+      startMining(nearRock.id, currentPlanet, nearRock.gemValue);
+    }
+  };
+
+  return (
+    <>
+      {/* Player astronaut */}
+      <group ref={meshRef}>
+        <mesh position={[0, 0, 0]}>
+          <capsuleGeometry args={[0.3, 1, 8, 16]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        {/* Helmet */}
+        <mesh position={[0, 0.8, 0]}>
+          <sphereGeometry args={[0.35, 16, 16]} />
+          <meshStandardMaterial color="#ffffff" transparent opacity={0.8} />
+        </mesh>
+      </group>
+
+      {/* Prompt to mine */}
+      {nearRock && (
+        <Html position={[position.current.x, position.current.y + 2, position.current.z]} center>
+          <div style={{
+            background: 'rgba(0, 0, 0, 0.8)',
+            color: 'white',
+            padding: '10px 20px',
+            borderRadius: '8px',
+            fontSize: '16px',
+            whiteSpace: 'nowrap',
+            border: '2px solid #ffaa00'
+          }}>
+            Press SPACE to mine ({nearRock.gemValue} gems)
+            <button
+              onClick={handleMine}
+              style={{
+                marginLeft: '10px',
+                padding: '5px 15px',
+                background: '#ffaa00',
+                color: '#000',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: 'pointer'
+              }}
+            >
+              MINE
+            </button>
+          </div>
+        </Html>
+      )}
+
+      {/* Render planet rocks */}
+      {planetRocks.map((rock) => (
+        !rock.mined && (
+          <mesh key={rock.id} position={rock.position} rotation={rock.rotation}>
+            <dodecahedronGeometry args={[0.5, 0]} />
+            <meshStandardMaterial color={rock.color} />
+          </mesh>
+        )
+      ))}
+    </>
+  );
+}
+
+export default function PlanetScene() {
+  const { leavePlanet, currentPlanet } = useSpaceGame();
+  
+  if (!currentPlanet) return null;
+  
+  const config = PLANET_CONFIGS[currentPlanet];
+  const planetColor = config?.color || '#888888';
+
+  const keyMap = [
+    { name: Controls.forward, keys: ['KeyW', 'ArrowUp'] },
+    { name: Controls.backward, keys: ['KeyS', 'ArrowDown'] },
+    { name: Controls.left, keys: ['KeyA', 'ArrowLeft'] },
+    { name: Controls.right, keys: ['KeyD', 'ArrowRight'] },
+  ];
+
+  return (
+    <KeyboardControls map={keyMap}>
+      <PerspectiveCamera makeDefault position={[0, 15, 20]} fov={60} />
+
+      {/* Ambient light */}
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[10, 10, 10]} intensity={1} />
+
+      {/* Planet surface/ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <circleGeometry args={[20, 32]} />
+        <meshStandardMaterial color={planetColor} />
+      </mesh>
+
+      {/* Planet player */}
+      <PlanetPlayer />
+
+      {/* Mining mini-game */}
+      <MiningModal />
+
+      {/* HUD */}
+      <Html fullscreen>
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          left: '20px',
+          color: 'white',
+          fontSize: '20px',
+          background: 'rgba(0, 0, 0, 0.7)',
+          padding: '15px',
+          borderRadius: '10px'
+        }}>
+          <div style={{ fontSize: '24px', marginBottom: '10px' }}>
+            {config?.displayName || 'Unknown Planet'}
+          </div>
+          <div style={{ fontSize: '14px', color: '#aaa' }}>
+            WASD to move
+          </div>
+        </div>
+
+        {/* Return to space button */}
+        <button
+          onClick={leavePlanet}
+          style={{
+            position: 'absolute',
+            top: '20px',
+            right: '20px',
+            padding: '15px 30px',
+            background: '#00aaff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            fontSize: '18px',
+            cursor: 'pointer',
+            fontWeight: 'bold'
+          }}
+        >
+          Return to Space
+        </button>
+      </Html>
+    </KeyboardControls>
+  );
+}

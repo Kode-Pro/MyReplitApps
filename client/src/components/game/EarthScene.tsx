@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
@@ -9,6 +9,22 @@ import AstronautVendor from "./AstronautVendor";
 export default function EarthScene() {
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const { playerPosition } = useSpaceGame();
+
+  // Pre-calculate tree positions
+  const trees = useMemo(() => {
+    const treePositions = [];
+    for (let i = 0; i < 15; i++) {
+      const angle = (i / 15) * Math.PI * 2;
+      const radius = 6 + Math.random() * 3;
+      treePositions.push({
+        id: i,
+        x: Math.cos(angle) * radius,
+        z: 10 + Math.sin(angle) * radius,
+        scale: 0.8 + Math.random() * 0.4
+      });
+    }
+    return treePositions;
+  }, []);
 
   // Update camera to follow player
   useFrame(() => {
@@ -35,19 +51,19 @@ export default function EarthScene() {
       />
 
       {/* Lighting */}
-      <ambientLight intensity={0.5} />
+      <ambientLight intensity={0.6} />
       <directionalLight position={[10, 20, 10]} intensity={1} />
 
-      {/* Earth surface/platform */}
+      {/* Green Earth surface/platform */}
       <mesh position={[0, 0, 10]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[10, 64]} />
-        <meshStandardMaterial color="#4488ff" />
+        <circleGeometry args={[12, 64]} />
+        <meshStandardMaterial color="#44aa44" />
       </mesh>
 
-      {/* Platform edge */}
-      <mesh position={[0, -0.2, 10]}>
-        <cylinderGeometry args={[10, 10, 0.5, 64]} />
-        <meshStandardMaterial color="#3366dd" />
+      {/* Platform edge - brown dirt */}
+      <mesh position={[0, -0.3, 10]}>
+        <cylinderGeometry args={[12, 12, 0.6, 64]} />
+        <meshStandardMaterial color="#8b5a3c" />
       </mesh>
 
       {/* Stars in background */}
@@ -76,15 +92,31 @@ export default function EarthScene() {
         );
       })}
 
-      {/* Building/Structure */}
-      <mesh position={[5, 1.5, 5]}>
-        <boxGeometry args={[3, 3, 3]} />
-        <meshStandardMaterial color="#888888" />
-      </mesh>
-      <mesh position={[5, 3.5, 5]}>
-        <coneGeometry args={[2, 1.5, 4]} />
-        <meshStandardMaterial color="#666666" />
-      </mesh>
+      {/* Trees */}
+      {trees.map((tree) => (
+        <group key={tree.id} position={[tree.x, 0, tree.z]} scale={tree.scale}>
+          {/* Tree trunk */}
+          <mesh position={[0, 1, 0]}>
+            <cylinderGeometry args={[0.2, 0.25, 2, 8]} />
+            <meshStandardMaterial color="#5c4033" />
+          </mesh>
+          {/* Tree foliage - bottom layer */}
+          <mesh position={[0, 2.5, 0]}>
+            <coneGeometry args={[0.8, 1.5, 8]} />
+            <meshStandardMaterial color="#228822" />
+          </mesh>
+          {/* Tree foliage - middle layer */}
+          <mesh position={[0, 3.3, 0]}>
+            <coneGeometry args={[0.6, 1.2, 8]} />
+            <meshStandardMaterial color="#33aa33" />
+          </mesh>
+          {/* Tree foliage - top layer */}
+          <mesh position={[0, 4, 0]}>
+            <coneGeometry args={[0.4, 0.8, 8]} />
+            <meshStandardMaterial color="#44cc44" />
+          </mesh>
+        </group>
+      ))}
 
       {/* Landing pad markings */}
       <mesh position={[0, 0.05, 10]} rotation={[-Math.PI / 2, 0, 0]}>

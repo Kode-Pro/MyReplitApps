@@ -1,6 +1,6 @@
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { PerspectiveCamera } from "@react-three/drei";
+import { PerspectiveCamera, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import AstronautPlayer from "./AstronautPlayer";
@@ -9,6 +9,9 @@ import AstronautVendor from "./AstronautVendor";
 export default function EarthScene() {
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const { playerPosition } = useSpaceGame();
+  
+  const grassTexture = useTexture("/textures/grass.png");
+  const woodTexture = useTexture("/textures/wood.jpg");
 
   // Pre-calculate tree positions
   const trees = useMemo(() => {
@@ -24,6 +27,23 @@ export default function EarthScene() {
       });
     }
     return treePositions;
+  }, []);
+
+  // Pre-calculate star positions
+  const stars = useMemo(() => {
+    const starPositions = [];
+    for (let i = 0; i < 100; i++) {
+      const angle = (i / 100) * Math.PI * 2;
+      const radius = 30 + Math.random() * 20;
+      const height = (Math.random() - 0.5) * 40;
+      starPositions.push({
+        id: i,
+        x: Math.cos(angle) * radius,
+        y: height,
+        z: 10 + Math.sin(angle) * radius - 50
+      });
+    }
+    return starPositions;
   }, []);
 
   // Update camera to follow player
@@ -57,13 +77,13 @@ export default function EarthScene() {
       {/* Green Earth surface/platform */}
       <mesh position={[0, 0, 10]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[12, 64]} />
-        <meshStandardMaterial color="#44aa44" />
+        <meshStandardMaterial map={grassTexture} color="#44aa44" />
       </mesh>
 
       {/* Platform edge - brown dirt */}
       <mesh position={[0, -0.3, 10]}>
         <cylinderGeometry args={[12, 12, 0.6, 64]} />
-        <meshStandardMaterial color="#8b5a3c" />
+        <meshStandardMaterial map={woodTexture} color="#8b5a3c" />
       </mesh>
 
       {/* Stars in background */}
@@ -73,24 +93,15 @@ export default function EarthScene() {
       </mesh>
 
       {/* Simple stars */}
-      {Array.from({ length: 100 }).map((_, i) => {
-        const angle = (i / 100) * Math.PI * 2;
-        const radius = 30 + Math.random() * 20;
-        const height = (Math.random() - 0.5) * 40;
-        return (
-          <mesh 
-            key={i} 
-            position={[
-              Math.cos(angle) * radius,
-              height,
-              10 + Math.sin(angle) * radius - 50
-            ]}
-          >
-            <sphereGeometry args={[0.2, 8, 8]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-        );
-      })}
+      {stars.map((star) => (
+        <mesh 
+          key={star.id} 
+          position={[star.x, star.y, star.z]}
+        >
+          <sphereGeometry args={[0.2, 8, 8]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      ))}
 
       {/* Trees */}
       {trees.map((tree) => (
@@ -98,7 +109,7 @@ export default function EarthScene() {
           {/* Tree trunk */}
           <mesh position={[0, 1, 0]}>
             <cylinderGeometry args={[0.2, 0.25, 2, 8]} />
-            <meshStandardMaterial color="#5c4033" />
+            <meshStandardMaterial map={woodTexture} color="#5c4033" />
           </mesh>
           {/* Tree foliage - bottom layer */}
           <mesh position={[0, 2.5, 0]}>

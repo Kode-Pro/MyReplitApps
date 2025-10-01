@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
@@ -22,6 +23,8 @@ export default function SolarSystem() {
   const sunRef = useRef<THREE.Mesh>(null);
   const planetRefs = useRef<(THREE.Group | null)[]>([]);
   const { spaceshipPosition, landOnEarth, takeDamage } = useSpaceGame();
+  
+  const sandTexture = useTexture("/textures/sand.jpg");
 
   useFrame((state) => {
     // Rotate sun
@@ -101,9 +104,12 @@ export default function SolarSystem() {
           <mesh>
             <sphereGeometry args={[planet.radius, 32, 32]} />
             <meshStandardMaterial 
+              map={(planet.name === 'Mars' || planet.name === 'Mercury') ? sandTexture : undefined}
               color={planet.color}
               emissive={planet.color}
               emissiveIntensity={0.2}
+              roughness={0.8}
+              metalness={0.2}
             />
           </mesh>
 

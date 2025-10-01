@@ -13,17 +13,25 @@ enum Controls {
 
 export default function AstronautPlayer() {
   const meshRef = useRef<THREE.Group>(null);
+  const leftLegRef = useRef<THREE.Mesh>(null);
+  const rightLegRef = useRef<THREE.Mesh>(null);
+  const leftArmRef = useRef<THREE.Mesh>(null);
+  const rightArmRef = useRef<THREE.Mesh>(null);
   const [, getKeys] = useKeyboardControls<Controls>();
   const { updatePlayerPosition } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, 1, 10));
+  const walkTime = useRef(0);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
 
     const controls = getKeys();
     const speed = 8;
+
+    // Check if moving
+    const isMoving = controls.forward || controls.backward || controls.left || controls.right;
 
     // Handle movement (ground-based, only X and Z)
     if (controls.forward) {
@@ -37,6 +45,33 @@ export default function AstronautPlayer() {
     }
     if (controls.right) {
       velocity.current.x += speed * delta;
+    }
+
+    // Walking animation
+    if (isMoving) {
+      walkTime.current += delta * 8;
+      
+      const legSwing = Math.sin(walkTime.current) * 0.4;
+      const armSwing = Math.sin(walkTime.current) * 0.3;
+      
+      if (leftLegRef.current) {
+        leftLegRef.current.rotation.x = legSwing;
+      }
+      if (rightLegRef.current) {
+        rightLegRef.current.rotation.x = -legSwing;
+      }
+      if (leftArmRef.current) {
+        leftArmRef.current.rotation.x = -armSwing * 0.5;
+      }
+      if (rightArmRef.current) {
+        rightArmRef.current.rotation.x = armSwing * 0.5;
+      }
+    } else {
+      // Reset to idle position
+      if (leftLegRef.current) leftLegRef.current.rotation.x *= 0.9;
+      if (rightLegRef.current) rightLegRef.current.rotation.x *= 0.9;
+      if (leftArmRef.current) leftArmRef.current.rotation.x = 0.3;
+      if (rightArmRef.current) rightArmRef.current.rotation.x = -0.3;
     }
 
     // Apply friction
@@ -106,21 +141,21 @@ export default function AstronautPlayer() {
       </mesh>
 
       {/* Arms */}
-      <mesh position={[-0.4, 0.5, 0]} rotation={[0, 0, 0.3]}>
+      <mesh ref={leftArmRef} position={[-0.4, 0.5, 0]} rotation={[0, 0, 0.3]}>
         <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
         <meshStandardMaterial color="#eeeeee" />
       </mesh>
-      <mesh position={[0.4, 0.5, 0]} rotation={[0, 0, -0.3]}>
+      <mesh ref={rightArmRef} position={[0.4, 0.5, 0]} rotation={[0, 0, -0.3]}>
         <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
         <meshStandardMaterial color="#eeeeee" />
       </mesh>
 
       {/* Legs */}
-      <mesh position={[-0.2, -0.3, 0]}>
+      <mesh ref={leftLegRef} position={[-0.2, -0.3, 0]}>
         <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
         <meshStandardMaterial color="#dddddd" />
       </mesh>
-      <mesh position={[0.2, -0.3, 0]}>
+      <mesh ref={rightLegRef} position={[0.2, -0.3, 0]}>
         <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
         <meshStandardMaterial color="#dddddd" />
       </mesh>

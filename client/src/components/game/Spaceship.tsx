@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useKeyboardControls } from "@react-three/drei";
+import { useKeyboardControls, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { useAudio } from "../../lib/stores/useAudio";
@@ -18,6 +18,8 @@ export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
   const { updateSpaceshipPosition, updateSpaceshipRotation, cameraRotation } = useSpaceGame();
+  
+  const metalTexture = useTexture("/textures/asphalt.png");
   
   const position = useRef(new THREE.Vector3(0, -50, -50));
   const rotation = useRef(new THREE.Euler(0, 0, 0));
@@ -89,6 +91,9 @@ export default function Spaceship() {
     position.current.y = Math.max(-boundaryY, Math.min(boundaryY, position.current.y));
     position.current.z = Math.max(-boundary, Math.min(boundary, position.current.z));
 
+    // Point ship in camera direction
+    rotation.current.y = cameraRotation;
+
     // Update rotation based on movement for visual feedback
     if (controls.left) {
       rotation.current.z = Math.min(rotation.current.z + rotationSpeed * delta, 0.3);
@@ -120,45 +125,45 @@ export default function Spaceship() {
       {/* Main fuselage - shuttle body */}
       <mesh position={[0, 0, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.4, 0.5, 4, 8]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Nose cone */}
       <mesh position={[0, 0, -2.7]} rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.4, 0.8, 8]} />
-        <meshStandardMaterial color="#dddddd" />
+        <meshStandardMaterial map={metalTexture} color="#dddddd" metalness={0.5} roughness={0.5} />
       </mesh>
       
       {/* Cockpit window */}
       <mesh position={[0, 0.3, -2.2]}>
         <boxGeometry args={[0.4, 0.2, 0.5]} />
-        <meshStandardMaterial color="#333388" />
+        <meshStandardMaterial color="#333388" metalness={0.9} roughness={0.1} />
       </mesh>
       
       {/* Delta wings */}
       <mesh position={[-1.2, 0, 0.5]}>
         <boxGeometry args={[1.6, 0.1, 2]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
       </mesh>
       <mesh position={[1.2, 0, 0.5]}>
         <boxGeometry args={[1.6, 0.1, 2]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Vertical tail */}
       <mesh position={[0, 0.6, 1.5]}>
         <boxGeometry args={[0.1, 1, 0.8]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Engine thrusters */}
       <mesh position={[-0.3, -0.2, 1.5]}>
         <cylinderGeometry args={[0.15, 0.15, 0.6]} />
-        <meshStandardMaterial color="#666666" />
+        <meshStandardMaterial color="#666666" metalness={0.8} roughness={0.3} />
       </mesh>
       <mesh position={[0.3, -0.2, 1.5]}>
         <cylinderGeometry args={[0.15, 0.15, 0.6]} />
-        <meshStandardMaterial color="#666666" />
+        <meshStandardMaterial color="#666666" metalness={0.8} roughness={0.3} />
       </mesh>
       
       {/* Engine glow */}

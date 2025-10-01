@@ -22,7 +22,7 @@ export default function Spaceship() {
   const { updateSpaceshipPosition, updateSpaceshipRotation, rocks, collectRock } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
-  const position = useRef(new THREE.Vector3(0, 0, 0));
+  const position = useRef(new THREE.Vector3(0, -50, -50));
   const rotation = useRef(new THREE.Euler(0, 0, 0));
 
   // Log control changes for debugging

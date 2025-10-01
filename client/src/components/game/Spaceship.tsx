@@ -19,7 +19,6 @@ export default function Spaceship() {
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
   const { updateSpaceshipPosition, updateSpaceshipRotation } = useSpaceGame();
   
-  const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, -50, -50));
   const rotation = useRef(new THREE.Euler(0, 0, 0));
 
@@ -49,63 +48,36 @@ export default function Spaceship() {
     if (!meshRef.current) return;
 
     const controls = getKeys();
-    const speed = 10;
+    const speed = 30; // Direct movement speed (units per second)
     const rotationSpeed = 1;
 
-    // Handle movement
+    // Handle direct movement (no velocity accumulation)
     if (controls.forward) {
-      velocity.current.z -= speed * delta;
+      position.current.z -= speed * delta;
     }
     if (controls.backward) {
-      velocity.current.z += speed * delta;
+      position.current.z += speed * delta;
     }
     if (controls.left) {
-      velocity.current.x -= speed * delta;
+      position.current.x -= speed * delta;
     }
     if (controls.right) {
-      velocity.current.x += speed * delta;
+      position.current.x += speed * delta;
     }
     if (controls.up) {
-      velocity.current.y += speed * delta;
+      position.current.y += speed * delta;
     }
     if (controls.down) {
-      velocity.current.y -= speed * delta;
+      position.current.y -= speed * delta;
     }
-
-    // Apply friction
-    velocity.current.multiplyScalar(0.95);
-
-    // Update position
-    position.current.add(velocity.current);
 
     // Apply boundaries to keep player in play area
     const boundary = 700;
     const boundaryY = 200;
     
-    if (position.current.x > boundary) {
-      position.current.x = boundary;
-      velocity.current.x = 0;
-    }
-    if (position.current.x < -boundary) {
-      position.current.x = -boundary;
-      velocity.current.x = 0;
-    }
-    if (position.current.z > boundary) {
-      position.current.z = boundary;
-      velocity.current.z = 0;
-    }
-    if (position.current.z < -boundary) {
-      position.current.z = -boundary;
-      velocity.current.z = 0;
-    }
-    if (position.current.y > boundaryY) {
-      position.current.y = boundaryY;
-      velocity.current.y = 0;
-    }
-    if (position.current.y < -boundaryY) {
-      position.current.y = -boundaryY;
-      velocity.current.y = 0;
-    }
+    position.current.x = Math.max(-boundary, Math.min(boundary, position.current.x));
+    position.current.y = Math.max(-boundaryY, Math.min(boundaryY, position.current.y));
+    position.current.z = Math.max(-boundary, Math.min(boundary, position.current.z));
 
     // Update rotation based on movement for visual feedback
     if (controls.left) {

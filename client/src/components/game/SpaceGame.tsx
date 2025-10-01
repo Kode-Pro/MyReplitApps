@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
@@ -14,14 +14,65 @@ import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 export default function SpaceGame() {
   const { gameState, spaceshipPosition } = useSpaceGame();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
+  const [cameraRotation, setCameraRotation] = useState({ horizontal: 0, vertical: 0 });
+  const mouseDownRef = useRef(false);
 
-  // Update camera to look at spaceship
+  // Mouse look controls
+  useEffect(() => {
+    const handleMouseDown = (e: MouseEvent) => {
+      if (e.button === 2) { // Right click
+        mouseDownRef.current = true;
+        e.preventDefault();
+      }
+    };
+
+    const handleMouseUp = (e: MouseEvent) => {
+      if (e.button === 2) {
+        mouseDownRef.current = false;
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (mouseDownRef.current) {
+        setCameraRotation(prev => ({
+          horizontal: prev.horizontal - e.movementX * 0.003,
+          vertical: Math.max(-Math.PI / 3, Math.min(Math.PI / 3, prev.vertical - e.movementY * 0.003))
+        }));
+      }
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      window.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
+
+  // Update camera to follow spaceship with rotation
   useFrame(() => {
     if (cameraRef.current && gameState === 'playing') {
+      const distance = 15;
+      const height = 8;
+      
+      // Calculate camera position based on rotation
+      const offsetX = Math.sin(cameraRotation.horizontal) * distance;
+      const offsetZ = Math.cos(cameraRotation.horizontal) * distance;
+      const offsetY = height + Math.sin(cameraRotation.vertical) * 5;
+      
       cameraRef.current.position.set(
-        spaceshipPosition.x,
-        spaceshipPosition.y + 8,
-        spaceshipPosition.z + 15
+        spaceshipPosition.x + offsetX,
+        spaceshipPosition.y + offsetY,
+        spaceshipPosition.z + offsetZ
       );
       cameraRef.current.lookAt(spaceshipPosition.x, spaceshipPosition.y, spaceshipPosition.z);
     }

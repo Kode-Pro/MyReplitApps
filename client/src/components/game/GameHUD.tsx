@@ -10,7 +10,7 @@ const LANDING_DISTANCE = 20;
 const SUN_POSITION = new THREE.Vector3(0, 0, 0);
 
 export default function GameHUD() {
-  const { gems, health, resetGame, spaceshipPosition, landOnEarth, landOnPlanet, pickaxeLevel } = useSpaceGame();
+  const { gems, health, resetGame, spaceshipPosition, landOnEarth, landOnPlanet, landOnCyclos, landOnJupiter, pickaxeLevel, swordLevel, gas } = useSpaceGame();
   const { toggleMute, isMuted } = useAudio();
   const currentTime = useThree(state => state.clock.elapsedTime);
   
@@ -31,9 +31,35 @@ export default function GameHUD() {
     canLandEarth = spaceshipPosition.distanceTo(earthPos) < LANDING_DISTANCE;
   }
   
+  // Check for Cyclos
+  const cyclosPlanet = planets.find(p => p.name === 'Cyclos');
+  let canLandCyclos = false;
+  if (cyclosPlanet) {
+    const angle = currentTime * cyclosPlanet.speed;
+    const cyclosPos = new THREE.Vector3(
+      Math.cos(angle) * cyclosPlanet.orbitRadius,
+      0,
+      Math.sin(angle) * cyclosPlanet.orbitRadius
+    );
+    canLandCyclos = spaceshipPosition.distanceTo(cyclosPos) < LANDING_DISTANCE;
+  }
+
+  // Check for Jupiter
+  const jupiterPlanet = planets.find(p => p.name === 'Jupiter');
+  let canLandJupiter = false;
+  if (jupiterPlanet) {
+    const angle = currentTime * jupiterPlanet.speed;
+    const jupiterPos = new THREE.Vector3(
+      Math.cos(angle) * jupiterPlanet.orbitRadius,
+      0,
+      Math.sin(angle) * jupiterPlanet.orbitRadius
+    );
+    canLandJupiter = spaceshipPosition.distanceTo(jupiterPos) < LANDING_DISTANCE;
+  }
+
   // Check which mineable planet is nearby
   const nearbyPlanet = planets
-    .filter(p => p.name !== 'Earth' && PLANET_CONFIGS[p.name.toLowerCase()])
+    .filter(p => p.name !== 'Earth' && p.name !== 'Cyclos' && p.name !== 'Jupiter' && PLANET_CONFIGS[p.name.toLowerCase()])
     .map(planet => {
       const angle = currentTime * planet.speed;
       const planetPos = new THREE.Vector3(
@@ -78,6 +104,12 @@ export default function GameHUD() {
         </div>
         <div style={{ fontSize: '16px', marginTop: '10px', color: '#ffaa00' }}>
           ⛏️ Pickaxe Level: {pickaxeLevel}
+        </div>
+        <div style={{ fontSize: '16px', marginTop: '5px', color: '#ff6666' }}>
+          ⚔️ Sword Level: {swordLevel}
+        </div>
+        <div style={{ fontSize: '16px', marginTop: '5px', color: '#DAA520' }}>
+          ⛽ Gas: {gas}
         </div>
         <div style={{ fontSize: '14px', marginTop: '10px', color: '#cccccc' }}>
           WASD / Arrow Keys: Move<br/>
@@ -173,6 +205,98 @@ export default function GameHUD() {
             }}
           >
             LAND ON {nearbyPlanet.name.toUpperCase()}
+          </button>
+        </div>
+      )}
+
+      {/* Cyclos landing prompt */}
+      {canLandCyclos && !canLandEarth && !nearbyPlanet && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '30%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1000,
+            background: 'rgba(100, 0, 0, 0.95)',
+            color: 'white',
+            padding: '20px 40px',
+            borderRadius: '12px',
+            fontSize: '20px',
+            fontFamily: 'Arial, sans-serif',
+            textAlign: 'center',
+            border: '3px solid #ff0000',
+            boxShadow: '0 0 30px rgba(255, 0, 0, 0.8)'
+          }}
+        >
+          <div style={{ marginBottom: '15px', color: '#ff0000', fontSize: '24px', fontWeight: 'bold' }}>
+            ⚔️ CYCLOS - ENEMY PLANET
+          </div>
+          <div style={{ fontSize: '16px', marginBottom: '15px', color: '#ccc' }}>
+            Wave-based combat arena
+          </div>
+          <button
+            onClick={landOnCyclos}
+            style={{
+              padding: '15px 40px',
+              backgroundColor: '#ff0000',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '20px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.5)',
+              transition: 'all 0.2s'
+            }}
+          >
+            ENTER CYCLOS
+          </button>
+        </div>
+      )}
+
+      {/* Jupiter landing prompt */}
+      {canLandJupiter && !canLandEarth && !nearbyPlanet && !canLandCyclos && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '30%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1000,
+            background: 'rgba(100, 75, 0, 0.95)',
+            color: 'white',
+            padding: '20px 40px',
+            borderRadius: '12px',
+            fontSize: '20px',
+            fontFamily: 'Arial, sans-serif',
+            textAlign: 'center',
+            border: '3px solid #DAA520',
+            boxShadow: '0 0 30px rgba(218, 165, 32, 0.8)'
+          }}
+        >
+          <div style={{ marginBottom: '15px', color: '#DAA520', fontSize: '24px', fontWeight: 'bold' }}>
+            ⛽ JUPITER - GAS HARVESTING
+          </div>
+          <div style={{ fontSize: '16px', marginBottom: '15px', color: '#ccc' }}>
+            Click buttons to collect gas
+          </div>
+          <button
+            onClick={landOnJupiter}
+            style={{
+              padding: '15px 40px',
+              backgroundColor: '#DAA520',
+              color: '#000',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '20px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.5)',
+              transition: 'all 0.2s'
+            }}
+          >
+            HARVEST GAS
           </button>
         </div>
       )}

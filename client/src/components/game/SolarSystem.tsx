@@ -13,7 +13,8 @@ const planets = [
   { name: 'Jupiter', radius: 14, orbitRadius: 260, color: '#DAA520', speed: 0.008 },
   { name: 'Saturn', radius: 12, orbitRadius: 360, color: '#F4A460', speed: 0.006, hasRings: true },
   { name: 'Uranus', radius: 8, orbitRadius: 460, color: '#4FD0E0', speed: 0.004 },
-  { name: 'Neptune', radius: 8, orbitRadius: 560, color: '#4166F5', speed: 0.003 }
+  { name: 'Neptune', radius: 8, orbitRadius: 560, color: '#4166F5', speed: 0.003 },
+  { name: 'Cyclos', radius: 16, orbitRadius: 680, color: '#ff0000', speed: 0.002, isEnemy: true }
 ];
 
 const SUN_RADIUS = 20;
@@ -103,15 +104,32 @@ export default function SolarSystem() {
           {/* Planet sphere */}
           <mesh>
             <sphereGeometry args={[planet.radius, 32, 32]} />
-            <meshStandardMaterial 
-              map={(planet.name === 'Mars' || planet.name === 'Mercury') ? sandTexture : undefined}
-              color={planet.color}
-              emissive={planet.color}
-              emissiveIntensity={0.2}
-              roughness={0.8}
-              metalness={0.2}
-            />
+            {planet.isEnemy ? (
+              <meshBasicMaterial color={planet.color} />
+            ) : (
+              <meshStandardMaterial 
+                map={(planet.name === 'Mars' || planet.name === 'Mercury') ? sandTexture : undefined}
+                color={planet.color}
+                emissive={planet.color}
+                emissiveIntensity={0.2}
+                roughness={0.8}
+                metalness={0.2}
+              />
+            )}
           </mesh>
+
+          {/* Cyclos glow effect */}
+          {planet.isEnemy && (
+            <mesh scale={1.2}>
+              <sphereGeometry args={[planet.radius, 32, 32]} />
+              <meshBasicMaterial 
+                color="#ff3333" 
+                transparent 
+                opacity={0.4}
+                side={THREE.BackSide}
+              />
+            </mesh>
+          )}
 
           {/* Earth land masses */}
           {planet.hasLand && (

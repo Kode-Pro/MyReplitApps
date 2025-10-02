@@ -9,13 +9,16 @@ import EnemyShip from "./EnemyShip.tsx";
 import SolarSystem from "./SolarSystem.tsx";
 import EarthScene from "./EarthScene.tsx";
 import PlanetScene from "./PlanetScene.tsx";
+import CyclosPlanetScene from "./CyclosPlanetScene.tsx";
+import JupiterScene from "./JupiterScene.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
-  const { gameState, spaceshipPosition, updateCameraRotation } = useSpaceGame();
+  const { gameState, spaceshipPosition, updateCameraRotation, heal } = useSpaceGame();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const [cameraRotation, setCameraRotation] = useState({ horizontal: 0, vertical: 0 });
   const mouseDownRef = useRef(false);
+  const healTimerRef = useRef(0);
 
   // Mouse look controls
   useEffect(() => {
@@ -63,8 +66,8 @@ export default function SpaceGame() {
     updateCameraRotation(cameraRotation.horizontal);
   }, [cameraRotation.horizontal, updateCameraRotation]);
 
-  // Update camera to follow spaceship with rotation
-  useFrame(() => {
+  // Update camera to follow spaceship with rotation and health regeneration
+  useFrame((state, delta) => {
     if (cameraRef.current && gameState === 'playing') {
       const distance = 15;
       const height = 8;
@@ -81,6 +84,13 @@ export default function SpaceGame() {
       );
       cameraRef.current.lookAt(spaceshipPosition.x, spaceshipPosition.y, spaceshipPosition.z);
     }
+
+    // Health regeneration: 1 HP every 0.25 seconds
+    healTimerRef.current += delta;
+    if (healTimerRef.current >= 0.25) {
+      heal(1);
+      healTimerRef.current = 0;
+    }
   });
 
   // Show Earth scene when landed
@@ -91,6 +101,16 @@ export default function SpaceGame() {
   // Show planet scene when on a planet
   if (gameState === 'onPlanet') {
     return <PlanetScene />;
+  }
+
+  // Show Cyclos planet scene for combat
+  if (gameState === 'onCyclos') {
+    return <CyclosPlanetScene />;
+  }
+
+  // Show Jupiter scene for gas harvesting
+  if (gameState === 'onJupiter') {
+    return <JupiterScene />;
   }
 
   return (

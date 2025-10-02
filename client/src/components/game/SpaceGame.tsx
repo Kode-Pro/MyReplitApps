@@ -85,9 +85,9 @@ export default function SpaceGame() {
       cameraRef.current.lookAt(spaceshipPosition.x, spaceshipPosition.y, spaceshipPosition.z);
     }
 
-    // Health regeneration: 1 HP every 0.25 seconds
+    // Health regeneration: 1 HP every 1 second
     healTimerRef.current += delta;
-    if (healTimerRef.current >= 0.25) {
+    if (healTimerRef.current >= 1.0) {
       heal(1);
       healTimerRef.current = 0;
     }

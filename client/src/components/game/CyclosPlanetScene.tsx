@@ -71,12 +71,52 @@ function CyclosPlayer() {
   return (
     <>
       <group ref={meshRef}>
-        <mesh position={[0, 0, 0]}>
-          <capsuleGeometry args={[0.3, 1, 8, 16]} />
+        {/* Astronaut body */}
+        <mesh position={[0, 0.5, 0]}>
+          <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
           <meshStandardMaterial color={astronautColor} />
         </mesh>
-        <mesh position={[0, 0.3, 0]}>
-          <sphereGeometry args={[0.3, 16, 16]} />
+
+        {/* Helmet */}
+        <mesh position={[0, 1.2, 0]}>
+          <sphereGeometry args={[0.35, 16, 16]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+
+        {/* Visor */}
+        <mesh position={[0, 1.2, 0.3]}>
+          <sphereGeometry args={[0.25, 16, 16]} />
+          <meshStandardMaterial 
+            color="#00ffff" 
+            transparent 
+            opacity={0.8}
+            metalness={0.9}
+          />
+        </mesh>
+
+        {/* Backpack */}
+        <mesh position={[0, 0.7, -0.4]}>
+          <boxGeometry args={[0.5, 0.6, 0.3]} />
+          <meshStandardMaterial color="#888888" />
+        </mesh>
+
+        {/* Arms */}
+        <mesh position={[-0.4, 0.5, 0]} rotation={[0, 0, 0.3]}>
+          <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+        <mesh position={[0.4, 0.5, 0]} rotation={[0, 0, -0.3]}>
+          <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+
+        {/* Legs */}
+        <mesh position={[-0.2, -0.3, 0]}>
+          <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+        <mesh position={[0.2, -0.3, 0]}>
+          <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
           <meshStandardMaterial color={astronautColor} />
         </mesh>
       </group>
@@ -167,7 +207,7 @@ export default function CyclosPlanetScene() {
 
   return (
     <KeyboardControls map={keyMap}>
-      <PerspectiveCamera makeDefault position={[0, 15, 20]} />
+      <PerspectiveCamera makeDefault position={[0, 8, 20]} />
       <ambientLight intensity={0.3} />
       <directionalLight position={[10, 10, 5]} intensity={1} />
       <pointLight position={[0, 5, 0]} intensity={2} color="#ff0000" />

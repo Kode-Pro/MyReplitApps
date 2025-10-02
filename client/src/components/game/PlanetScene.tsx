@@ -17,7 +17,7 @@ enum Controls {
 function PlanetPlayer() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updatePlayerPosition, playerPosition, currentPlanet, startMining, getPlanetRocks } = useSpaceGame();
+  const { updatePlayerPosition, playerPosition, currentPlanet, startMining, getPlanetRocks, astronautColor } = useSpaceGame();
   
   const position = useRef(playerPosition.clone());
   const [nearRock, setNearRock] = useState<{id: string, gemValue: number} | null>(null);
@@ -69,16 +69,55 @@ function PlanetPlayer() {
 
   return (
     <>
-      {/* Player astronaut */}
+      {/* Player astronaut - detailed model */}
       <group ref={meshRef}>
-        <mesh position={[0, 0, 0]}>
-          <capsuleGeometry args={[0.3, 1, 8, 16]} />
-          <meshStandardMaterial color="#ffffff" />
+        {/* Astronaut body */}
+        <mesh position={[0, 0.5, 0]}>
+          <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
+          <meshStandardMaterial color={astronautColor} />
         </mesh>
+
         {/* Helmet */}
-        <mesh position={[0, 0.8, 0]}>
+        <mesh position={[0, 1.2, 0]}>
           <sphereGeometry args={[0.35, 16, 16]} />
-          <meshStandardMaterial color="#ffffff" transparent opacity={0.8} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+
+        {/* Visor */}
+        <mesh position={[0, 1.2, 0.3]}>
+          <sphereGeometry args={[0.25, 16, 16]} />
+          <meshStandardMaterial 
+            color="#00ffff" 
+            transparent 
+            opacity={0.8}
+            metalness={0.9}
+          />
+        </mesh>
+
+        {/* Backpack */}
+        <mesh position={[0, 0.7, -0.4]}>
+          <boxGeometry args={[0.5, 0.6, 0.3]} />
+          <meshStandardMaterial color="#888888" />
+        </mesh>
+
+        {/* Arms */}
+        <mesh position={[-0.4, 0.5, 0]} rotation={[0, 0, 0.3]}>
+          <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+        <mesh position={[0.4, 0.5, 0]} rotation={[0, 0, -0.3]}>
+          <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+
+        {/* Legs */}
+        <mesh position={[-0.2, -0.3, 0]}>
+          <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
+        </mesh>
+        <mesh position={[0.2, -0.3, 0]}>
+          <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
+          <meshStandardMaterial color={astronautColor} />
         </mesh>
       </group>
 

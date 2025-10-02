@@ -21,7 +21,7 @@ export default function Spaceship() {
   
   const metalTexture = useTexture("/textures/asphalt.png");
   
-  const position = useRef(new THREE.Vector3(0, -50, -50));
+  const position = useRef(new THREE.Vector3(0, 0, -50));
   const rotation = useRef(new THREE.Euler(0, 0, 0));
 
   // Log control changes for debugging

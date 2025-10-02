@@ -92,14 +92,14 @@ export default function EarthScene() {
       </mesh>
 
       {/* Green Earth surface/platform - expanded */}
-      <mesh position={[0, 0, 10]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[0, 0.05, 10]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[30, 64]} />
-        <meshStandardMaterial map={grassTexture} color="#228B22" />
+        <meshStandardMaterial map={grassTexture} color="#00ff00" />
       </mesh>
 
       {/* Platform edge - brown dirt */}
-      <mesh position={[0, -0.3, 10]}>
-        <cylinderGeometry args={[30, 30, 0.6, 64]} />
+      <mesh position={[0, -0.5, 10]}>
+        <cylinderGeometry args={[30, 30, 1, 64]} />
         <meshStandardMaterial map={woodTexture} color="#8b5a3c" />
       </mesh>
 

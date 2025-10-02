@@ -20,10 +20,10 @@ function ShopUI({ onClose }: ShopUIProps) {
 
   // Sword upgrade tiers
   const swords = [
-    { level: 2, name: 'Iron Sword', cost: 5, description: 'Deals 10 damage' },
-    { level: 3, name: 'Steel Sword', cost: 15, description: 'Deals 15 damage' },
-    { level: 4, name: 'Diamond Sword', cost: 30, description: 'Deals 20 damage' },
-    { level: 5, name: 'Plasma Sword', cost: 50, description: 'Deals 25 damage' },
+    { level: 2, name: 'Iron Sword', cost: 15, description: 'Deals 10 damage' },
+    { level: 3, name: 'Steel Sword', cost: 35, description: 'Deals 15 damage' },
+    { level: 4, name: 'Diamond Sword', cost: 60, description: 'Deals 20 damage' },
+    { level: 5, name: 'Plasma Sword', cost: 100, description: 'Deals 25 damage' },
   ];
 
   const nextPickaxe = pickaxes.find(p => p.level === pickaxeLevel + 1);

@@ -11,7 +11,11 @@ enum Controls {
   right = 'right',
 }
 
-export default function AstronautPlayer() {
+interface AstronautPlayerProps {
+  touchMovement?: { forward: boolean; backward: boolean; left: boolean; right: boolean };
+}
+
+export default function AstronautPlayer({ touchMovement }: AstronautPlayerProps = {}) {
   const meshRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Mesh>(null);
   const rightLegRef = useRef<THREE.Mesh>(null);
@@ -30,20 +34,26 @@ export default function AstronautPlayer() {
     const controls = getKeys();
     const speed = 5;
 
+    // Merge keyboard and touch controls
+    const forward = controls.forward || touchMovement?.forward || false;
+    const backward = controls.backward || touchMovement?.backward || false;
+    const left = controls.left || touchMovement?.left || false;
+    const right = controls.right || touchMovement?.right || false;
+
     // Check if moving
-    const isMoving = controls.forward || controls.backward || controls.left || controls.right;
+    const isMoving = forward || backward || left || right;
 
     // Handle movement (ground-based, only X and Z)
-    if (controls.forward) {
+    if (forward) {
       velocity.current.z -= speed * delta;
     }
-    if (controls.backward) {
+    if (backward) {
       velocity.current.z += speed * delta;
     }
-    if (controls.left) {
+    if (left) {
       velocity.current.x -= speed * delta;
     }
-    if (controls.right) {
+    if (right) {
       velocity.current.x += speed * delta;
     }
 

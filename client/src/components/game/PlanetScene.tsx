@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import { PLANET_CONFIGS, generatePlanetRocks } from "../../lib/planetConfig";
 import MiningModal from "./MiningModal.tsx";
+import TouchControls from "./TouchControls";
 
 enum Controls {
   forward = 'forward',
@@ -14,7 +15,11 @@ enum Controls {
   right = 'right',
 }
 
-function PlanetPlayer() {
+interface PlanetPlayerProps {
+  touchMovement?: { forward: boolean; backward: boolean; left: boolean; right: boolean };
+}
+
+function PlanetPlayer({ touchMovement }: PlanetPlayerProps = {}) {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
   const { updatePlayerPosition, playerPosition, currentPlanet, startMining, getPlanetRocks, astronautColor } = useSpaceGame();
@@ -31,11 +36,17 @@ function PlanetPlayer() {
     const controls = getKeys();
     const speed = 3;
 
+    // Merge keyboard and touch controls
+    const forward = controls.forward || touchMovement?.forward || false;
+    const backward = controls.backward || touchMovement?.backward || false;
+    const left = controls.left || touchMovement?.left || false;
+    const right = controls.right || touchMovement?.right || false;
+
     // WASD movement
-    if (controls.forward) position.current.z -= speed * delta;
-    if (controls.backward) position.current.z += speed * delta;
-    if (controls.left) position.current.x -= speed * delta;
-    if (controls.right) position.current.x += speed * delta;
+    if (forward) position.current.z -= speed * delta;
+    if (backward) position.current.z += speed * delta;
+    if (left) position.current.x -= speed * delta;
+    if (right) position.current.x += speed * delta;
 
     // Keep player on ground
     position.current.y = 1;
@@ -185,11 +196,17 @@ function FollowCamera() {
 
 export default function PlanetScene() {
   const { leavePlanet, currentPlanet } = useSpaceGame();
+  const [touchMovement, setTouchMovement] = useState({ forward: false, backward: false, left: false, right: false });
   
   if (!currentPlanet) return null;
   
   const config = PLANET_CONFIGS[currentPlanet];
   const planetColor = config?.color || '#888888';
+
+  // Handle touch movement
+  const handleTouchMove = (direction: { forward: boolean; backward: boolean; left: boolean; right: boolean }) => {
+    setTouchMovement(direction);
+  };
 
   const keyMap = [
     { name: Controls.forward, keys: ['KeyW', 'ArrowUp'] },
@@ -213,10 +230,16 @@ export default function PlanetScene() {
       </mesh>
 
       {/* Planet player */}
-      <PlanetPlayer />
+      <PlanetPlayer touchMovement={touchMovement} />
 
       {/* Mining mini-game */}
       <MiningModal />
+
+      {/* Touch Controls for iPad/Mobile */}
+      <TouchControls 
+        onMove={handleTouchMove}
+        showUpDown={false}
+      />
 
       {/* HUD */}
       <Html fullscreen>

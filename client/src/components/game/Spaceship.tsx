@@ -14,7 +14,11 @@ enum Controls {
   down = 'down',
 }
 
-export default function Spaceship() {
+interface SpaceshipProps {
+  touchMovement?: { forward: boolean; backward: boolean; left: boolean; right: boolean; up?: boolean; down?: boolean };
+}
+
+export default function Spaceship({ touchMovement }: SpaceshipProps = {}) {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
   const { updateSpaceshipPosition, updateSpaceshipRotation, cameraRotation, shipColor } = useSpaceGame();
@@ -53,6 +57,14 @@ export default function Spaceship() {
     const speed = 30; // Direct movement speed (units per second)
     const rotationSpeed = 1;
 
+    // Merge keyboard and touch controls
+    const forward = controls.forward || touchMovement?.forward || false;
+    const backward = controls.backward || touchMovement?.backward || false;
+    const left = controls.left || touchMovement?.left || false;
+    const right = controls.right || touchMovement?.right || false;
+    const up = controls.up || touchMovement?.up || false;
+    const down = controls.down || touchMovement?.down || false;
+
     // Calculate movement direction based on camera rotation
     const forwardX = -Math.sin(cameraRotation);
     const forwardZ = -Math.cos(cameraRotation);
@@ -60,26 +72,26 @@ export default function Spaceship() {
     const rightZ = -Math.sin(cameraRotation);
 
     // Handle camera-relative movement
-    if (controls.forward) {
+    if (forward) {
       position.current.x += forwardX * speed * delta;
       position.current.z += forwardZ * speed * delta;
     }
-    if (controls.backward) {
+    if (backward) {
       position.current.x -= forwardX * speed * delta;
       position.current.z -= forwardZ * speed * delta;
     }
-    if (controls.left) {
+    if (left) {
       position.current.x -= rightX * speed * delta;
       position.current.z -= rightZ * speed * delta;
     }
-    if (controls.right) {
+    if (right) {
       position.current.x += rightX * speed * delta;
       position.current.z += rightZ * speed * delta;
     }
-    if (controls.up) {
+    if (up) {
       position.current.y += speed * delta;
     }
-    if (controls.down) {
+    if (down) {
       position.current.y -= speed * delta;
     }
 
@@ -95,17 +107,17 @@ export default function Spaceship() {
     rotation.current.y = cameraRotation;
 
     // Update rotation based on movement for visual feedback
-    if (controls.left) {
+    if (left) {
       rotation.current.z = Math.min(rotation.current.z + rotationSpeed * delta, 0.3);
-    } else if (controls.right) {
+    } else if (right) {
       rotation.current.z = Math.max(rotation.current.z - rotationSpeed * delta, -0.3);
     } else {
       rotation.current.z *= 0.95; // Return to center
     }
 
-    if (controls.up) {
+    if (up) {
       rotation.current.x = Math.max(rotation.current.x - rotationSpeed * delta, -0.3);
-    } else if (controls.down) {
+    } else if (down) {
       rotation.current.x = Math.min(rotation.current.x + rotationSpeed * delta, 0.3);
     } else {
       rotation.current.x *= 0.95; // Return to center

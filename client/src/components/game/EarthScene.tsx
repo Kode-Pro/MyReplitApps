@@ -1,14 +1,16 @@
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 import AstronautPlayer from "./AstronautPlayer";
 import AstronautVendor from "./AstronautVendor";
+import TouchControls from "./TouchControls";
 
 export default function EarthScene() {
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const { playerPosition, shipColor } = useSpaceGame();
+  const [touchMovement, setTouchMovement] = useState({ forward: false, backward: false, left: false, right: false });
   
   const grassTexture = useTexture("/textures/grass.png");
   const woodTexture = useTexture("/textures/wood.jpg");
@@ -46,6 +48,11 @@ export default function EarthScene() {
     }
     return cloudPositions;
   }, []);
+
+  // Handle touch movement
+  const handleTouchMove = (direction: { forward: boolean; backward: boolean; left: boolean; right: boolean }) => {
+    setTouchMovement(direction);
+  };
 
   // Update camera to follow player and animate clouds
   useFrame((state, delta) => {
@@ -172,10 +179,16 @@ export default function EarthScene() {
       </mesh>
 
       {/* Player astronaut */}
-      <AstronautPlayer />
+      <AstronautPlayer touchMovement={touchMovement} />
 
       {/* Vendor astronaut */}
       <AstronautVendor />
+
+      {/* Touch Controls for iPad/Mobile */}
+      <TouchControls 
+        onMove={handleTouchMove}
+        showUpDown={false}
+      />
     </>
   );
 }

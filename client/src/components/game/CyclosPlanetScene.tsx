@@ -1,8 +1,9 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera, KeyboardControls, useKeyboardControls, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
+import TouchControls from "./TouchControls";
 
 enum Controls {
   forward = 'forward',
@@ -12,7 +13,12 @@ enum Controls {
   attack = 'attack',
 }
 
-function CyclosPlayer() {
+interface CyclosPlayerProps {
+  touchMovement?: { forward: boolean; backward: boolean; left: boolean; right: boolean };
+  touchAttack?: boolean;
+}
+
+function CyclosPlayer({ touchMovement, touchAttack }: CyclosPlayerProps = {}) {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
   const { 
@@ -34,10 +40,17 @@ function CyclosPlayer() {
     const controls = getKeys();
     const speed = 5;
 
-    if (controls.forward) position.current.z -= speed * delta;
-    if (controls.backward) position.current.z += speed * delta;
-    if (controls.left) position.current.x -= speed * delta;
-    if (controls.right) position.current.x += speed * delta;
+    // Merge keyboard and touch controls
+    const forward = controls.forward || touchMovement?.forward || false;
+    const backward = controls.backward || touchMovement?.backward || false;
+    const left = controls.left || touchMovement?.left || false;
+    const right = controls.right || touchMovement?.right || false;
+    const attack = controls.attack || touchAttack || false;
+
+    if (forward) position.current.z -= speed * delta;
+    if (backward) position.current.z += speed * delta;
+    if (left) position.current.x -= speed * delta;
+    if (right) position.current.x += speed * delta;
 
     position.current.y = 1;
 
@@ -49,7 +62,7 @@ function CyclosPlayer() {
 
     attackCooldown.current = Math.max(0, attackCooldown.current - delta);
 
-    if (controls.attack && attackCooldown.current === 0) {
+    if (attack && attackCooldown.current === 0) {
       const damage = 5 * swordLevel;
       
       for (const enemy of cyclosEnemies) {
@@ -196,6 +209,19 @@ function CyclosEnemy({ enemy }: { enemy: { id: string; position: THREE.Vector3; 
 
 export default function CyclosPlanetScene() {
   const { leaveCyclos, cyclosWave, cyclosEnemies } = useSpaceGame();
+  const [touchMovement, setTouchMovement] = useState({ forward: false, backward: false, left: false, right: false });
+  const [touchAttack, setTouchAttack] = useState(false);
+
+  // Handle touch movement
+  const handleTouchMove = (direction: { forward: boolean; backward: boolean; left: boolean; right: boolean }) => {
+    setTouchMovement(direction);
+  };
+
+  // Handle touch attack
+  const handleTouchAttack = () => {
+    setTouchAttack(true);
+    setTimeout(() => setTouchAttack(false), 100);
+  };
 
   const keyMap = [
     { name: Controls.forward, keys: ['KeyW', 'ArrowUp'] },
@@ -217,11 +243,19 @@ export default function CyclosPlanetScene() {
         <meshStandardMaterial color="#330000" />
       </mesh>
 
-      <CyclosPlayer />
+      <CyclosPlayer touchMovement={touchMovement} touchAttack={touchAttack} />
 
       {cyclosEnemies.map(enemy => (
         <CyclosEnemy key={enemy.id} enemy={enemy} />
       ))}
+
+      {/* Touch Controls for iPad/Mobile */}
+      <TouchControls 
+        onMove={handleTouchMove}
+        showUpDown={false}
+        showAttack={true}
+        onAttack={handleTouchAttack}
+      />
 
       <Html fullscreen>
         <div style={{ 

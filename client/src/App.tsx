@@ -3,6 +3,7 @@ import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import "@fontsource/inter";
 import SpaceGame from "./components/game/SpaceGame";
+import TouchControls from "./components/game/TouchControls";
 import { useSpaceGame } from "./lib/stores/useSpaceGame";
 
 // Define control keys for the spaceship game

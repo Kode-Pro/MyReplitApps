@@ -69,6 +69,11 @@ interface SpaceGameState {
   shipColor: string;
   astronautColor: string;
   
+  // Touch input state
+  touchMovement: { forward: boolean; backward: boolean; left: boolean; right: boolean; up?: boolean; down?: boolean };
+  touchRotation: { deltaX: number; deltaY: number };
+  touchAttack: boolean;
+  
   // Actions
   setGameState: (state: GameState) => void;
   startGame: () => void;

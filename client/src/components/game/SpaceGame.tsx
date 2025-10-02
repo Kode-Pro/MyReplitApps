@@ -11,6 +11,7 @@ import EarthScene from "./EarthScene.tsx";
 import PlanetScene from "./PlanetScene.tsx";
 import CyclosPlanetScene from "./CyclosPlanetScene.tsx";
 import JupiterScene from "./JupiterScene.tsx";
+import TouchControls from "./TouchControls.tsx";
 import { useSpaceGame } from "../../lib/stores/useSpaceGame";
 
 export default function SpaceGame() {
@@ -19,6 +20,7 @@ export default function SpaceGame() {
   const [cameraRotation, setCameraRotation] = useState({ horizontal: 0, vertical: 0 });
   const mouseDownRef = useRef(false);
   const healTimerRef = useRef(0);
+  const [touchMovement, setTouchMovement] = useState({ forward: false, backward: false, left: false, right: false, up: false, down: false });
 
   // Mouse look controls
   useEffect(() => {
@@ -65,6 +67,26 @@ export default function SpaceGame() {
   useEffect(() => {
     updateCameraRotation(cameraRotation.horizontal);
   }, [cameraRotation.horizontal, updateCameraRotation]);
+
+  // Handle touch rotation
+  const handleTouchRotate = (deltaX: number, deltaY: number) => {
+    setCameraRotation(prev => ({
+      horizontal: prev.horizontal - deltaX,
+      vertical: Math.max(-Math.PI / 3, Math.min(Math.PI / 3, prev.vertical - deltaY))
+    }));
+  };
+
+  // Handle touch movement
+  const handleTouchMove = (direction: { forward: boolean; backward: boolean; left: boolean; right: boolean; up?: boolean; down?: boolean }) => {
+    setTouchMovement({
+      forward: direction.forward,
+      backward: direction.backward,
+      left: direction.left,
+      right: direction.right,
+      up: direction.up || false,
+      down: direction.down || false,
+    });
+  };
 
   // Update camera to follow spaceship with rotation and health regeneration
   useFrame((state, delta) => {
@@ -131,12 +153,19 @@ export default function SpaceGame() {
       {/* Only render game objects when playing */}
       {gameState === 'playing' && (
         <>
-          <Spaceship />
+          <Spaceship touchMovement={touchMovement} />
           <EnemyShip />
           <SolarSystem />
           
           {/* HUD */}
           <GameHUD />
+          
+          {/* Touch Controls for iPad/Mobile */}
+          <TouchControls 
+            onMove={handleTouchMove}
+            onRotate={handleTouchRotate}
+            showUpDown={true}
+          />
         </>
       )}
     </>

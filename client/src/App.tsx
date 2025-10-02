@@ -26,8 +26,9 @@ const controls = [
 
 // Main App component
 function App() {
-  const { gameState, startGame, resetGame, gems } = useSpaceGame();
+  const { gameState, startGame, resetGame, gems, shipColor, astronautColor, setShipColor, setAstronautColor } = useSpaceGame();
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showCustomization, setShowCustomization] = useState(false);
 
   const handleStartGame = () => {
     setShowTutorial(false);
@@ -102,6 +103,24 @@ function App() {
               onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
             >
               TUTORIAL
+            </button>
+            <button
+              onClick={() => setShowCustomization(true)}
+              style={{
+                fontSize: '1.5rem',
+                padding: '1rem 3rem',
+                backgroundColor: '#ff00ff',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                transition: 'transform 0.2s',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            >
+              CUSTOM CHARACTER
             </button>
           </div>
         </div>
@@ -179,6 +198,114 @@ function App() {
             onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
           >
             GOT IT!
+          </button>
+        </div>
+      )}
+
+      {/* Character Customization Screen */}
+      {showCustomization && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(0, 0, 17, 0.95)',
+          zIndex: 15,
+          color: 'white',
+          fontFamily: 'Inter, sans-serif'
+        }}>
+          <h1 style={{ fontSize: '3rem', marginBottom: '2rem', textShadow: '0 0 20px #ff00ff' }}>
+            🎨 CUSTOM CHARACTER
+          </h1>
+          
+          <div style={{ 
+            maxWidth: '600px', 
+            padding: '2rem', 
+            backgroundColor: 'rgba(100, 0, 100, 0.3)',
+            borderRadius: '12px',
+            marginBottom: '2rem'
+          }}>
+            <div style={{ marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#00ffff' }}>
+                🚀 Spaceship Color
+              </h2>
+              <div style={{ marginBottom: '1rem', color: '#ddd' }}>
+                Current Color: <span style={{ 
+                  display: 'inline-block', 
+                  width: '40px', 
+                  height: '20px', 
+                  backgroundColor: shipColor, 
+                  border: '2px solid white',
+                  marginLeft: '10px',
+                  verticalAlign: 'middle'
+                }} />
+              </div>
+              <input 
+                type="color" 
+                value={shipColor} 
+                onChange={(e) => setShipColor(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '50px',
+                  cursor: 'pointer',
+                  border: '2px solid white',
+                  borderRadius: '8px'
+                }}
+              />
+            </div>
+
+            <div>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#ffaa00' }}>
+                👤 Astronaut Color
+              </h2>
+              <div style={{ marginBottom: '1rem', color: '#ddd' }}>
+                Current Color: <span style={{ 
+                  display: 'inline-block', 
+                  width: '40px', 
+                  height: '20px', 
+                  backgroundColor: astronautColor, 
+                  border: '2px solid white',
+                  marginLeft: '10px',
+                  verticalAlign: 'middle'
+                }} />
+              </div>
+              <input 
+                type="color" 
+                value={astronautColor} 
+                onChange={(e) => setAstronautColor(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '50px',
+                  cursor: 'pointer',
+                  border: '2px solid white',
+                  borderRadius: '8px'
+                }}
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={() => setShowCustomization(false)}
+            style={{
+              fontSize: '1.5rem',
+              padding: '1rem 3rem',
+              backgroundColor: '#ff00ff',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              transition: 'transform 0.2s',
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+          >
+            DONE
           </button>
         </div>
       )}

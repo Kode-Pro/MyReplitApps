@@ -17,7 +17,7 @@ enum Controls {
 export default function Spaceship() {
   const meshRef = useRef<THREE.Group>(null);
   const [subscribe, getKeys] = useKeyboardControls<Controls>();
-  const { updateSpaceshipPosition, updateSpaceshipRotation, cameraRotation } = useSpaceGame();
+  const { updateSpaceshipPosition, updateSpaceshipRotation, cameraRotation, shipColor } = useSpaceGame();
   
   const metalTexture = useTexture("/textures/asphalt.png");
   
@@ -125,35 +125,35 @@ export default function Spaceship() {
       {/* Main fuselage - shuttle body */}
       <mesh position={[0, 0, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.4, 0.5, 4, 8]} />
-        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial map={metalTexture} color={shipColor} metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Nose cone */}
       <mesh position={[0, 0, -2.7]} rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.4, 0.8, 8]} />
-        <meshStandardMaterial map={metalTexture} color="#dddddd" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial map={metalTexture} color={shipColor} metalness={0.5} roughness={0.5} />
       </mesh>
       
       {/* Cockpit window */}
       <mesh position={[0, 0.3, -2.2]}>
         <boxGeometry args={[0.4, 0.2, 0.5]} />
-        <meshStandardMaterial color="#333388" metalness={0.9} roughness={0.1} />
+        <meshStandardMaterial color="#00ffff" metalness={0.9} roughness={0.1} transparent opacity={0.6} />
       </mesh>
       
       {/* Delta wings */}
       <mesh position={[-1.2, 0, 0.5]}>
         <boxGeometry args={[1.6, 0.1, 2]} />
-        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial map={metalTexture} color={shipColor} metalness={0.6} roughness={0.4} />
       </mesh>
       <mesh position={[1.2, 0, 0.5]}>
         <boxGeometry args={[1.6, 0.1, 2]} />
-        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial map={metalTexture} color={shipColor} metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Vertical tail */}
       <mesh position={[0, 0.6, 1.5]}>
         <boxGeometry args={[0.1, 1, 0.8]} />
-        <meshStandardMaterial map={metalTexture} color="#eeeeee" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial map={metalTexture} color={shipColor} metalness={0.6} roughness={0.4} />
       </mesh>
       
       {/* Engine thrusters */}

@@ -8,7 +8,7 @@ interface ShopUIProps {
 }
 
 function ShopUI({ onClose }: ShopUIProps) {
-  const { gems, pickaxeLevel, buyPickaxe, leaveEarth } = useSpaceGame();
+  const { gems, gas, pickaxeLevel, swordLevel, buyPickaxe, buySword, leaveEarth } = useSpaceGame();
 
   // Pickaxe upgrade tiers
   const pickaxes = [
@@ -18,11 +18,26 @@ function ShopUI({ onClose }: ShopUIProps) {
     { level: 5, name: 'Quantum Pickaxe', cost: 100, description: 'Mine 8 taps faster' },
   ];
 
-  const nextPickaxe = pickaxes.find(p => p.level === pickaxeLevel + 1);
+  // Sword upgrade tiers
+  const swords = [
+    { level: 2, name: 'Iron Sword', cost: 5, description: 'Deals 10 damage' },
+    { level: 3, name: 'Steel Sword', cost: 15, description: 'Deals 15 damage' },
+    { level: 4, name: 'Diamond Sword', cost: 30, description: 'Deals 20 damage' },
+    { level: 5, name: 'Plasma Sword', cost: 50, description: 'Deals 25 damage' },
+  ];
 
-  const handleBuy = () => {
+  const nextPickaxe = pickaxes.find(p => p.level === pickaxeLevel + 1);
+  const nextSword = swords.find(s => s.level === swordLevel + 1);
+
+  const handleBuyPickaxe = () => {
     if (nextPickaxe) {
       buyPickaxe(nextPickaxe.cost);
+    }
+  };
+
+  const handleBuySword = () => {
+    if (nextSword) {
+      buySword(nextSword.cost);
     }
   };
 
@@ -42,12 +57,15 @@ function ShopUI({ onClose }: ShopUIProps) {
       zIndex: 100,
       boxShadow: '0 0 40px rgba(255, 170, 0, 0.4)'
     }}>
-      <h2 style={{ margin: '0 0 1rem 0', color: '#ffaa00', fontSize: '28px' }}>⛏️ Pickaxe Shop</h2>
-      <p style={{ margin: '0 0 1.5rem 0', color: '#aaa', fontSize: '18px' }}>
-        💎 Your Gems: <span style={{ color: '#ffaa00', fontWeight: 'bold' }}>{gems}</span>
-      </p>
-      <p style={{ margin: '0 0 1.5rem 0', color: '#00ffff', fontSize: '16px' }}>
-        Current Pickaxe Level: <span style={{ fontWeight: 'bold' }}>{pickaxeLevel}</span>
+      <h2 style={{ margin: '0 0 1rem 0', color: '#ffaa00', fontSize: '28px' }}>🛒 Earth Shop</h2>
+      <div style={{ display: 'flex', gap: '2rem', margin: '0 0 1.5rem 0', color: '#aaa', fontSize: '18px' }}>
+        <div>💎 Gems: <span style={{ color: '#ffaa00', fontWeight: 'bold' }}>{gems}</span></div>
+        <div>⛽ Gas: <span style={{ color: '#DAA520', fontWeight: 'bold' }}>{gas}</span></div>
+      </div>
+      
+      <h3 style={{ margin: '0 0 0.5rem 0', color: '#ffaa00', fontSize: '20px' }}>⛏️ Pickaxe Upgrades</h3>
+      <p style={{ margin: '0 0 1rem 0', color: '#00ffff', fontSize: '14px' }}>
+        Current Level: {pickaxeLevel}
       </p>
 
       {nextPickaxe ? (
@@ -65,7 +83,7 @@ function ShopUI({ onClose }: ShopUIProps) {
             {nextPickaxe.description}
           </div>
           <button
-            onClick={handleBuy}
+            onClick={handleBuyPickaxe}
             disabled={gems < nextPickaxe.cost}
             style={{
               width: '100%',
@@ -99,6 +117,64 @@ function ShopUI({ onClose }: ShopUIProps) {
           </div>
           <div style={{ fontSize: '16px', color: '#aaa', marginTop: '0.5rem' }}>
             You have the best pickaxe available
+          </div>
+        </div>
+      )}
+
+      <h3 style={{ margin: '1.5rem 0 0.5rem 0', color: '#ff6666', fontSize: '20px' }}>⚔️ Sword Upgrades</h3>
+      <p style={{ margin: '0 0 1rem 0', color: '#00ffff', fontSize: '14px' }}>
+        Current Level: {swordLevel}
+      </p>
+
+      {nextSword ? (
+        <div style={{
+          backgroundColor: 'rgba(218, 165, 32, 0.15)',
+          padding: '1.5rem',
+          marginBottom: '1.5rem',
+          borderRadius: '12px',
+          border: '2px solid #DAA520'
+        }}>
+          <div style={{ fontWeight: 'bold', color: '#DAA520', fontSize: '20px', marginBottom: '0.5rem' }}>
+            {nextSword.name}
+          </div>
+          <div style={{ fontSize: '16px', color: '#ccc', marginBottom: '1rem' }}>
+            {nextSword.description}
+          </div>
+          <button
+            onClick={handleBuySword}
+            disabled={gas < nextSword.cost}
+            style={{
+              width: '100%',
+              padding: '1rem',
+              backgroundColor: gas >= nextSword.cost ? '#DAA520' : '#555',
+              color: gas >= nextSword.cost ? '#000' : '#999',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: gas >= nextSword.cost ? 'pointer' : 'not-allowed',
+              fontWeight: 'bold',
+              fontSize: '18px',
+              transition: 'transform 0.1s'
+            }}
+            onMouseEnter={(e) => gas >= nextSword.cost && (e.currentTarget.style.transform = 'scale(1.05)')}
+            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+          >
+            ⛽ Buy for {nextSword.cost} Gas
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          backgroundColor: 'rgba(0, 255, 0, 0.15)',
+          padding: '1.5rem',
+          marginBottom: '1.5rem',
+          borderRadius: '12px',
+          border: '2px solid #00ff00',
+          textAlign: 'center'
+        }}>
+          <div style={{ fontSize: '24px', color: '#00ff00', fontWeight: 'bold' }}>
+            🏆 MAX LEVEL REACHED!
+          </div>
+          <div style={{ fontSize: '16px', color: '#aaa', marginTop: '0.5rem' }}>
+            You have the best sword available
           </div>
         </div>
       )}
@@ -252,7 +328,7 @@ export default function AstronautVendor() {
                 width: '100%'
               }}
             >
-              Open Pickaxe Shop
+              Open Shop
             </button>
           </div>
         </Html>

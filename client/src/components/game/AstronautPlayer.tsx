@@ -18,7 +18,7 @@ export default function AstronautPlayer() {
   const leftArmRef = useRef<THREE.Mesh>(null);
   const rightArmRef = useRef<THREE.Mesh>(null);
   const [, getKeys] = useKeyboardControls<Controls>();
-  const { updatePlayerPosition } = useSpaceGame();
+  const { updatePlayerPosition, astronautColor } = useSpaceGame();
   
   const velocity = useRef(new THREE.Vector3());
   const position = useRef(new THREE.Vector3(0, 1, 10));
@@ -114,20 +114,20 @@ export default function AstronautPlayer() {
       {/* Astronaut body */}
       <mesh position={[0, 0.5, 0]}>
         <capsuleGeometry args={[0.3, 0.8, 8, 16]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
 
       {/* Helmet */}
       <mesh position={[0, 1.2, 0]}>
         <sphereGeometry args={[0.35, 16, 16]} />
-        <meshStandardMaterial color="#ffffff" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
 
       {/* Visor */}
       <mesh position={[0, 1.2, 0.3]}>
         <sphereGeometry args={[0.25, 16, 16]} />
         <meshStandardMaterial 
-          color="#333388" 
+          color="#00ffff" 
           transparent 
           opacity={0.8}
           metalness={0.9}
@@ -143,21 +143,21 @@ export default function AstronautPlayer() {
       {/* Arms */}
       <mesh ref={leftArmRef} position={[-0.4, 0.5, 0]} rotation={[0, 0, 0.3]}>
         <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
       <mesh ref={rightArmRef} position={[0.4, 0.5, 0]} rotation={[0, 0, -0.3]}>
         <capsuleGeometry args={[0.1, 0.5, 4, 8]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
 
       {/* Legs */}
       <mesh ref={leftLegRef} position={[-0.2, -0.3, 0]}>
         <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
-        <meshStandardMaterial color="#dddddd" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
       <mesh ref={rightLegRef} position={[0.2, -0.3, 0]}>
         <capsuleGeometry args={[0.12, 0.6, 4, 8]} />
-        <meshStandardMaterial color="#dddddd" />
+        <meshStandardMaterial color={astronautColor} />
       </mesh>
     </group>
   );

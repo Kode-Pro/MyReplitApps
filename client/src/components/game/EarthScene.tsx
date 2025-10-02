@@ -8,10 +8,11 @@ import AstronautVendor from "./AstronautVendor";
 
 export default function EarthScene() {
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
-  const { playerPosition } = useSpaceGame();
+  const { playerPosition, shipColor } = useSpaceGame();
   
   const grassTexture = useTexture("/textures/grass.png");
   const woodTexture = useTexture("/textures/wood.jpg");
+  const cloudRefs = useRef<THREE.Mesh[]>([]);
 
   // Pre-calculate tree positions
   const trees = useMemo(() => {
@@ -29,25 +30,25 @@ export default function EarthScene() {
     return treePositions;
   }, []);
 
-  // Pre-calculate star positions
-  const stars = useMemo(() => {
-    const starPositions = [];
-    for (let i = 0; i < 100; i++) {
-      const angle = (i / 100) * Math.PI * 2;
-      const radius = 30 + Math.random() * 20;
-      const height = (Math.random() - 0.5) * 40;
-      starPositions.push({
+  // Pre-calculate cloud positions
+  const clouds = useMemo(() => {
+    const cloudPositions = [];
+    for (let i = 0; i < 20; i++) {
+      const angle = (i / 20) * Math.PI * 2;
+      const radius = 15 + Math.random() * 10;
+      cloudPositions.push({
         id: i,
         x: Math.cos(angle) * radius,
-        y: height,
-        z: 10 + Math.sin(angle) * radius - 50
+        y: 20 + Math.random() * 10,
+        z: 10 + Math.sin(angle) * radius,
+        scale: 1 + Math.random() * 2
       });
     }
-    return starPositions;
+    return cloudPositions;
   }, []);
 
-  // Update camera to follow player
-  useFrame(() => {
+  // Update camera to follow player and animate clouds
+  useFrame((state, delta) => {
     if (cameraRef.current) {
       cameraRef.current.position.set(
         playerPosition.x,
@@ -56,6 +57,16 @@ export default function EarthScene() {
       );
       cameraRef.current.lookAt(playerPosition.x, playerPosition.y, playerPosition.z);
     }
+
+    // Animate clouds
+    cloudRefs.current.forEach(cloud => {
+      if (cloud) {
+        cloud.position.x += delta * 0.5;
+        if (cloud.position.x > 30) {
+          cloud.position.x = -30;
+        }
+      }
+    });
   });
 
   return (
@@ -71,37 +82,62 @@ export default function EarthScene() {
       />
 
       {/* Lighting */}
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[10, 20, 10]} intensity={1} />
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[10, 30, 10]} intensity={1.5} castShadow />
 
-      {/* Green Earth surface/platform */}
-      <mesh position={[0, 0, 10]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[12, 64]} />
-        <meshStandardMaterial map={grassTexture} color="#44aa44" />
+      {/* Blue sky background */}
+      <mesh position={[0, 0, -50]}>
+        <sphereGeometry args={[100, 32, 32]} />
+        <meshBasicMaterial color="#87CEEB" side={THREE.BackSide} />
+      </mesh>
+
+      {/* Green Earth surface/platform - expanded */}
+      <mesh position={[0, 0, 10]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[30, 64]} />
+        <meshStandardMaterial map={grassTexture} color="#228B22" />
       </mesh>
 
       {/* Platform edge - brown dirt */}
       <mesh position={[0, -0.3, 10]}>
-        <cylinderGeometry args={[12, 12, 0.6, 64]} />
+        <cylinderGeometry args={[30, 30, 0.6, 64]} />
         <meshStandardMaterial map={woodTexture} color="#8b5a3c" />
       </mesh>
 
-      {/* Stars in background */}
-      <mesh position={[0, 0, -50]}>
-        <sphereGeometry args={[80, 32, 32]} />
-        <meshBasicMaterial color="#000022" side={THREE.BackSide} />
-      </mesh>
-
-      {/* Simple stars */}
-      {stars.map((star) => (
+      {/* Clouds */}
+      {clouds.map((cloud, index) => (
         <mesh 
-          key={star.id} 
-          position={[star.x, star.y, star.z]}
+          key={cloud.id} 
+          ref={el => cloudRefs.current[index] = el!}
+          position={[cloud.x, cloud.y, cloud.z]}
+          scale={cloud.scale}
         >
-          <sphereGeometry args={[0.2, 8, 8]} />
-          <meshBasicMaterial color="#ffffff" />
+          <sphereGeometry args={[2, 16, 16]} />
+          <meshStandardMaterial color="#ffffff" transparent opacity={0.8} />
         </mesh>
       ))}
+
+      {/* Spaceship behind player */}
+      <group position={[0, 1, 15]} rotation={[0, Math.PI, 0]}>
+        {/* Main body */}
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[2, 1, 3]} />
+          <meshStandardMaterial color={shipColor} metalness={0.7} roughness={0.3} />
+        </mesh>
+        {/* Cockpit */}
+        <mesh position={[0, 0.7, 0.5]}>
+          <sphereGeometry args={[0.6, 16, 16]} />
+          <meshStandardMaterial color="#00ffff" transparent opacity={0.6} />
+        </mesh>
+        {/* Wings */}
+        <mesh position={[-1.5, 0, 0]}>
+          <boxGeometry args={[1, 0.2, 2]} />
+          <meshStandardMaterial color={shipColor} metalness={0.7} roughness={0.3} />
+        </mesh>
+        <mesh position={[1.5, 0, 0]}>
+          <boxGeometry args={[1, 0.2, 2]} />
+          <meshStandardMaterial color={shipColor} metalness={0.7} roughness={0.3} />
+        </mesh>
+      </group>
 
       {/* Trees */}
       {trees.map((tree) => (

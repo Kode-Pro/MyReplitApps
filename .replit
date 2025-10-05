@@ -48,5 +48,4 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
+args = "git init                    # If not already a git repo git remote add origin https://github.com/your-username/your-repo-name.git git add . git commit -m \"Initial commit from Replit\" git push -u origin master   # or main, depending on your GitHub repo's default branch"
